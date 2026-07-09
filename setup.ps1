@@ -7,7 +7,7 @@ param(
 
   [string]$NodejsVersion = '24.16.0',
 
-  [string]$UvVersion = '0.11.26',
+  [string]$UvVersion = '0.11.28',
 
   [string]$JqVersion = '1.8.2',
 
@@ -71,13 +71,13 @@ $VSCodeExtensions = @(
 $DefaultPortableTools = @(
   [ordered]@{ name='crane'; repo='google/go-containerregistry'; tag='v0.21.7'; assetName='go-containerregistry_Windows_x86_64.tar.gz'; exeName='crane.exe'; shimName='crane.cmd'; versionArgs=@('version') },
   [ordered]@{ name='bat'; repo='sharkdp/bat'; tag='v0.26.1'; assetName='bat-v0.26.1-x86_64-pc-windows-msvc.zip'; exeName='bat.exe'; shimName='bat.cmd'; versionArgs=@('--version') },
-  [ordered]@{ name='bottom'; repo='ClementTsang/bottom'; tag='0.14.2'; assetName='bottom_x86_64-pc-windows-msvc.zip'; exeName='btm.exe'; shimName='btm.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='bottom'; repo='ClementTsang/bottom'; tag='0.14.3'; assetName='bottom_x86_64-pc-windows-msvc.zip'; exeName='btm.exe'; shimName='btm.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='delta'; repo='dandavison/delta'; tag='0.19.2'; assetName='delta-0.19.2-x86_64-pc-windows-msvc.zip'; exeName='delta.exe'; shimName='delta.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='dust'; repo='bootandy/dust'; tag='v1.2.4'; assetName='dust-v1.2.4-x86_64-pc-windows-msvc.zip'; exeName='dust.exe'; shimName='dust.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='fd'; repo='sharkdp/fd'; tag='v10.4.2'; assetName='fd-v10.4.2-x86_64-pc-windows-msvc.zip'; exeName='fd.exe'; shimName='fd.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='hyperfine'; repo='sharkdp/hyperfine'; tag='v1.20.0'; assetName='hyperfine-v1.20.0-x86_64-pc-windows-msvc.zip'; exeName='hyperfine.exe'; shimName='hyperfine.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='ripgrep'; repo='BurntSushi/ripgrep'; tag='15.1.0'; assetName='ripgrep-15.1.0-x86_64-pc-windows-msvc.zip'; exeName='rg.exe'; shimName='rg.cmd'; versionArgs=@('--version') },
-  [ordered]@{ name='zoxide'; repo='ajeetdsouza/zoxide'; tag='v0.9.9'; assetName='zoxide-0.9.9-x86_64-pc-windows-msvc.zip'; exeName='zoxide.exe'; shimName='zoxide.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='zoxide'; repo='ajeetdsouza/zoxide'; tag='v0.10.0'; assetName='zoxide-0.10.0-x86_64-pc-windows-msvc.zip'; exeName='zoxide.exe'; shimName='zoxide.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='lsd'; repo='lsd-rs/lsd'; tag='v1.2.0'; assetName='lsd-v1.2.0-x86_64-pc-windows-msvc.zip'; exeName='lsd.exe'; shimName='lsd.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='broot'; repo='Canop/broot'; tag='v1.57.0'; assetName='broot_1.57.0.zip'; exeName='x86_64-pc-windows-gnu/broot.exe'; shimName='broot.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='xh'; repo='ducaale/xh'; tag='v0.26.1'; assetName='xh-v0.26.1-x86_64-pc-windows-msvc.zip'; exeName='xh.exe'; shimName='xh.cmd'; versionArgs=@('--version') },
