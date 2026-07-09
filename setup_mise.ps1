@@ -671,6 +671,7 @@ try {
   Write-Log "PowerShell launcher: $(Join-Path $Root 'PowerShell.cmd')" 'STEP'
   Write-Log "mise config: $MiseConfigFile" 'STEP'
   Write-Log "Installation completed" 'OK'
+  $global:LASTEXITCODE = 0
 } catch {
   Write-Log $_.Exception.Message 'ERROR'
   Write-Log "Log file: $LogFile" 'ERROR'

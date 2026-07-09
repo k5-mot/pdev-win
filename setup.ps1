@@ -1025,6 +1025,7 @@ try {
   Write-Log "VSCode launcher: $(Join-Path $Root 'VSCode.cmd')" 'STEP'
   Write-Log "PowerShell launcher: $(Join-Path $Root 'PowerShell.cmd')" 'STEP'
   Write-Log "Installation completed" 'OK'
+  $global:LASTEXITCODE = 0
 
 } catch {
   Write-Log $_.Exception.Message 'ERROR'
