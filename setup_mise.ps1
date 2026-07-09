@@ -77,7 +77,7 @@ $MiseTools = @(
   [ordered]@{ Id='http:delta'; Version='0.19.2'; Url='https://github.com/dandavison/delta/releases/download/0.19.2/delta-0.19.2-x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='delta'; Args=@('--version') }) },
   [ordered]@{ Id='http:hyperfine'; Version='v1.20.0'; Url='https://github.com/sharkdp/hyperfine/releases/download/v1.20.0/hyperfine-v1.20.0-x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='hyperfine'; Args=@('--version') }) },
   [ordered]@{ Id='http:lsd'; Version='v1.2.0'; Url='https://github.com/lsd-rs/lsd/releases/download/v1.2.0/lsd-v1.2.0-x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='lsd'; Args=@('--version') }) },
-  [ordered]@{ Id='http:btm'; Version='0.14.3'; Url='https://github.com/ClementTsang/bottom/releases/download/0.14.3/bottom_x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='btm'; Args=@('--version') }) },
+  [ordered]@{ Id='http:btm'; Version='0.14.4'; Url='https://github.com/ClementTsang/bottom/releases/download/0.14.4/bottom_x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='btm'; Args=@('--version') }) },
   [ordered]@{ Id='http:broot'; Version='v1.57.0'; Repo='Canop/broot'; Tag='v1.57.0'; Url='https://github.com/Canop/broot/releases/download/v1.57.0/broot_1.57.0.zip'; BinPath='x86_64-pc-windows-gnu'; Commands=@(@{ Name='broot'; Args=@('--version') }) },
   [ordered]@{ Id='http:dust'; Version='v1.2.4'; Url='https://github.com/bootandy/dust/releases/download/v1.2.4/dust-v1.2.4-x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='dust'; Args=@('--version') }) },
   [ordered]@{ Id='http:xh'; Version='v0.26.1'; Url='https://github.com/ducaale/xh/releases/download/v0.26.1/xh-v0.26.1-x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='xh'; Args=@('--version') }) },
