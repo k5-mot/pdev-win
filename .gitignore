@@ -5,6 +5,7 @@
 .home/
 pdev/
 inputs/
+.codex/
 
 # Created by https://www.toptal.com/developers/gitignore/api/visualstudiocode,vim,emacs,python,node,yarn,dotenv
 # Edit at https://www.toptal.com/developers/gitignore?templates=visualstudiocode,vim,emacs,python,node,yarn,dotenv

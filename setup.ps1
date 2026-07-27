@@ -13,6 +13,8 @@ param(
 
   [string]$PandocVersion = '3.10',
 
+  [string]$D2Version = '0.7.1',
+
   [string]$VSCodeVersion = 'stable',
 
   [switch]$Force
@@ -83,7 +85,8 @@ $DefaultPortableTools = @(
   [ordered]@{ name='xh'; repo='ducaale/xh'; tag='v0.26.1'; assetName='xh-v0.26.1-x86_64-pc-windows-msvc.zip'; exeName='xh.exe'; shimName='xh.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='sd'; repo='chmln/sd'; tag='v1.1.0'; assetName='sd-v1.1.0-x86_64-pc-windows-msvc.zip'; exeName='sd.exe'; shimName='sd.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='choose'; repo='theryangeary/choose'; tag='v1.3.7'; assetName='choose-x86_64-pc-windows-gnu.exe'; exeName='choose.exe'; shimName='choose.cmd'; versionArgs=@('--version') },
-  [ordered]@{ name='genact'; repo='svenstaro/genact'; tag='v1.5.1'; assetName='genact-1.5.1-x86_64-pc-windows-msvc.exe'; exeName='genact.exe'; shimName='genact.cmd'; versionArgs=@('--version') }
+  [ordered]@{ name='genact'; repo='svenstaro/genact'; tag='v1.5.1'; assetName='genact-1.5.1-x86_64-pc-windows-msvc.exe'; exeName='genact.exe'; shimName='genact.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='d2'; repo='terrastruct/d2'; tag=("v$($D2Version.TrimStart('v'))"); assetName=("d2-v$($D2Version.TrimStart('v'))-windows-amd64.tar.gz"); exeName='bin/d2.exe'; shimName='d2.cmd'; versionArgs=@('version') }
 )
 
 <#
