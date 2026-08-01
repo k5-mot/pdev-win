@@ -416,7 +416,7 @@ no-build-isolation = true
 
 <#
 .SYNOPSIS
-PyPI から取得した pip wheel を site-packages へ直接展開します。
+PyPI から取得した pip wheel を一時展開して site-packages へコピーします。
 .PARAMETER PythonExe
 pip を導入する Python 実行ファイルのパスです。
 #>
@@ -439,8 +439,16 @@ function Install-PipFromWheel {
     Where-Object { $_.Name -eq 'pip' -or $_.Name -like 'pip-*.dist-info' } |
     Remove-Item -Recurse -Force
 
-  Add-Type -AssemblyName System.IO.Compression.FileSystem
-  [System.IO.Compression.ZipFile]::ExtractToDirectory($pipWheel, $sitePackages)
+  $pipExtractDir = Join-Path $TmpDir ('pip-wheel-' + [guid]::NewGuid().ToString('N'))
+  New-Directory $pipExtractDir
+  try {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($pipWheel, $pipExtractDir)
+    Get-ChildItem -LiteralPath $pipExtractDir -Force |
+      Copy-Item -Destination $sitePackages -Recurse -Force
+  } finally {
+    Remove-Item -LiteralPath $pipExtractDir -Recurse -Force -ErrorAction SilentlyContinue
+  }
 
   $pipCmd = Join-Path $scriptsDir 'pip.cmd'
   $pipCmdBody = @"
@@ -453,7 +461,7 @@ exit /b %ERRORLEVEL%
   Set-Content -LiteralPath $pipCmd -Value $pipCmdBody -Encoding ASCII
 
   & $PythonExe -m pip --version
-  if ($LASTEXITCODE -ne 0) { throw "pip wheel direct extraction failed. ExitCode=$LASTEXITCODE" }
+  if ($LASTEXITCODE -ne 0) { throw "pip wheel installation failed. ExitCode=$LASTEXITCODE" }
 }
 
 <#
