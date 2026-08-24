@@ -20,7 +20,7 @@ The standard bootstrap SHALL maintain explicit defaults for core versioned tools
 #### Scenario: User omits arguments
 
 - **WHEN** `setup.ps1` runs with defaults
-- **THEN** Python defaults to `3.12.14`
+- **THEN** Python defaults to `3.13.15`
 - **AND** Node.js defaults to `24.19.0`
 - **AND** VS Code defaults to `stable`
 - **AND** uv is pinned to `0.12.5`

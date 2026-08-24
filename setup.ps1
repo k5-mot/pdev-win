@@ -3,7 +3,7 @@
 param(
   [string]$Root = '',
 
-  [string]$PythonVersion = '3.12.14',
+  [string]$PythonVersion = '3.13.15',
 
   [string]$NodejsVersion = '24.19.0',
 
@@ -88,7 +88,7 @@ $DefaultPortableTools = @(
   [ordered]@{ name='genact'; repo='svenstaro/genact'; tag='v1.5.1'; assetName='genact-1.5.1-x86_64-pc-windows-msvc.exe'; exeName='genact.exe'; shimName='genact.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='herdr'; repo='herdrdev/herdr'; tag='v0.8.2'; assetName='herdr-windows-x86_64.zip'; exeName='herdr.exe'; shimName='herdr.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='hunkdiff'; repo='modem-dev/hunk'; tag='v0.19.0'; assetName='hunkdiff-windows-x64.tar.gz'; exeName='hunk.exe'; shimName='hunk.cmd'; versionArgs=@('--version') },
-  [ordered]@{ name='d2'; repo='d2lang/d2'; tag='v0.7.1'; assetName='d2-v0.7.1-windows-amd64.tar.gz'; exeName='bin/d2.exe'; shimName='d2.cmd'; versionArgs=@('version') }
+  [ordered]@{ name='d2'; repo='d2lang/d2'; tag='v0.7.1'; assetName='d2-v0.7.1-windows-amd64.tar.gz'; exeName='d2-v0.7.1/bin/d2.exe'; shimName='d2.cmd'; versionArgs=@('version') }
 )
 $DefaultPipPackages = @(
   [ordered]@{ name='setuptools' },
