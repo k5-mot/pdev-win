@@ -67,6 +67,8 @@ $DeprecatedVSCodeExtensionRecommendations = @(
   'anthropic.claude-code',
   'saoudrizwan.claude-dev'
 )
+$PipWheelUrl = 'https://files.pythonhosted.org/packages/f3/6e/1736e5b4ae2b778ef2f81c47d797de9f891d4d8acb047a24ca37a60294dd/pip-26.2.1-py3-none-any.whl'
+$PipWheelFileName = 'pip-26.2.1-py3-none-any.whl'
 $DefaultPortableTools = @(
   [ordered]@{ name='uv'; repo='astral-sh/uv'; tag='0.12.5'; assetName='uv-x86_64-pc-windows-msvc.zip'; exeName='uv.exe'; shimName='uv.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='jq'; repo='jqlang/jq'; tag='jq-1.8.2'; assetName='jq-windows-amd64.exe'; exeName='jq.exe'; shimName='jq.cmd'; versionArgs=@('--version') },
@@ -426,18 +428,14 @@ no-build-isolation = true
 
 <#
 .SYNOPSIS
-PyPI から取得した pip wheel を一時展開して site-packages へコピーします。
+固定 URL の pip wheel を一時展開して site-packages へコピーします。
 .PARAMETER PythonExe
 pip を導入する Python 実行ファイルのパスです。
 #>
 function Install-PipFromWheel {
     param([Parameter(Mandatory)][string]$PythonExe)
-  Write-Log "Installing latest pip wheel into site-packages" 'STEP'
-  $metaUrl = 'https://pypi.org/pypi/pip/json'
-  $meta = Invoke-RestMethod -Uri $metaUrl
-  $wheel = $meta.urls | Where-Object { $_.packagetype -eq 'bdist_wheel' -and $_.filename -like 'pip-*-py3-none-any.whl' } | Select-Object -First 1
-  if ($null -eq $wheel) { throw 'Could not find a pip wheel.' }
-  $pipWheel = Download-FileCached $wheel.url $wheel.filename -ForceRefresh
+  Write-Log "Installing pip wheel into site-packages: $PipWheelFileName" 'STEP'
+  $pipWheel = Download-FileCached $PipWheelUrl $PipWheelFileName -ForceRefresh
 
   $pythonDir = Split-Path -Parent $PythonExe
   $sitePackages = Join-Path $pythonDir 'Lib/site-packages'
@@ -497,71 +495,7 @@ function Install-NodeZip {
 
 <#
 .SYNOPSIS
-GitHub Releases の portable asset をダウンロードして配置します。
-.PARAMETER Name
-ツール名です。
-.PARAMETER Repo
-owner/name 形式の GitHub repository 名です。
-.PARAMETER Tag
-ダウンロード対象の release tag です。
-.PARAMETER AssetName
-ダウンロード対象の asset 名です。
-.PARAMETER Destination
-インストール先ディレクトリです。
-.PARAMETER ExeName
-配置後の実行ファイル名です。archive 内の相対パスを指定できます。
-#>
-function Install-GitHubPortableTool {
-    param(
-    [Parameter(Mandatory)][string]$Name,
-    [Parameter(Mandatory)][string]$Repo,
-    [Parameter(Mandatory)][string]$Tag,
-    [Parameter(Mandatory)][string]$AssetName,
-    [Parameter(Mandatory)][string]$Destination,
-    [Parameter(Mandatory)][string]$ExeName,
-    [switch]$ForceRefresh
-  )
-
-  Write-Log "Installing $Name from GitHub Releases to: $Destination" 'STEP'
-  Write-Log "$Name release asset: $Tag / $AssetName" 'INFO'
-  if ($Tag -in @('latest','stable')) { throw "$Name must use a fixed release tag, not '$Tag'." }
-  $url = "https://github.com/$Repo/releases/download/$Tag/$AssetName"
-  $cacheName = "$Name-$Tag-$AssetName"
-  $download = Download-FileCached $url $cacheName -ForceRefresh:$ForceRefresh
-
-  if ($AssetName.EndsWith('.exe', [StringComparison]::OrdinalIgnoreCase) -or
-      (-not ($AssetName -match '\.(zip|tar\.gz)$'))) {
-    New-Directory $Destination
-    Copy-Item -LiteralPath $download -Destination (Join-Path $Destination $ExeName) -Force
-    return [pscustomobject]@{ Name=$Name; Success=$true; Reason='' }
-  }
-
-  if ($AssetName.EndsWith('.zip', [StringComparison]::OrdinalIgnoreCase)) {
-    Expand-ZipClean $download $Destination
-    $expected = Join-Path $Destination $ExeName
-    if (-not (Test-Path -LiteralPath $expected)) {
-      throw "Expected executable was not found for ${Name}: $expected"
-    }
-    return [pscustomobject]@{ Name=$Name; Success=$true; Reason='' }
-  }
-
-  if ($AssetName.EndsWith('.tar.gz', [StringComparison]::OrdinalIgnoreCase)) {
-    Expand-TarGzClean $download $Destination
-    $expected = Join-Path $Destination $ExeName
-    if (-not (Test-Path -LiteralPath $expected)) {
-      throw "Expected executable was not found for ${Name}: $expected"
-    }
-    return [pscustomobject]@{ Name=$Name; Success=$true; Reason='' }
-  }
-
-  $reason = "asset '$AssetName' is not a supported portable .zip, .tar.gz, or .exe"
-  Write-Log "$Name was skipped: $reason." 'WARN'
-  return [pscustomobject]@{ Name=$Name; Success=$false; Reason=$reason }
-}
-
-<#
-.SYNOPSIS
-GitHub Releases から portable CLI tools をまとめてインストールします。
+portable CLI tools manifest に従って固定 GitHub Releases asset をインストールします。
 .PARAMETER Tools
 portable CLI tool manifest です。
 .PARAMETER Destinations
@@ -574,32 +508,28 @@ function Install-PortableCliTools {
     [switch]$ForceRefresh
   )
 
-  $failures = New-Object 'System.Collections.Generic.List[object]'
   foreach ($tool in $Tools) {
-    try {
-      $result = Install-GitHubPortableTool `
-        -Name $tool.name `
-        -Repo $tool.repo `
-        -Tag $tool.tag `
-        -AssetName $tool.assetName `
-        -Destination $Destinations[$tool.name] `
-        -ExeName $tool.exeName `
-        -ForceRefresh:$ForceRefresh
-      if (-not $result.Success) {
-        $failures.Add($result) | Out-Null
-      }
-    } catch {
-      $failures.Add([pscustomobject]@{ Name=$tool.name; Success=$false; Reason=$_.Exception.Message }) | Out-Null
-      Write-Log "$($tool.name) failed: $($_.Exception.Message)" 'WARN'
-    }
-  }
+    $destination = $Destinations[$tool.name]
+    Write-Log "Installing $($tool.name) to: $destination" 'STEP'
+    Write-Log "$($tool.name) release asset: $($tool.tag) / $($tool.assetName)" 'INFO'
+    if ($tool.tag -in @('latest','stable')) { throw "$($tool.name) must use a fixed release tag, not '$($tool.tag)'." }
 
-  if ($failures.Count -gt 0) {
-    foreach ($failure in $failures) {
-      Write-Log "Portable tool failure: $($failure.Name): $($failure.Reason)" 'WARN'
+    $url = "https://github.com/$($tool.repo)/releases/download/$($tool.tag)/$($tool.assetName)"
+    $download = Download-FileCached $url "$($tool.name)-$($tool.tag)-$($tool.assetName)" -ForceRefresh:$ForceRefresh
+
+    if ($tool.assetName.EndsWith('.zip', [StringComparison]::OrdinalIgnoreCase)) {
+      Expand-ZipClean $download $destination
+    } elseif ($tool.assetName.EndsWith('.tar.gz', [StringComparison]::OrdinalIgnoreCase)) {
+      Expand-TarGzClean $download $destination
+    } else {
+      New-Directory $destination
+      Copy-Item -LiteralPath $download -Destination (Join-Path $destination $tool.exeName) -Force
     }
-    $names = ($failures | ForEach-Object { $_.Name }) -join ', '
-    throw "Portable CLI tools failed: $names"
+
+    $expected = Join-Path $destination $tool.exeName
+    if (-not (Test-Path -LiteralPath $expected)) {
+      throw "Expected executable was not found for $($tool.name): $expected"
+    }
   }
 }
 
