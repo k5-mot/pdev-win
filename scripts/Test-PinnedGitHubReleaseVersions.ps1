@@ -50,7 +50,7 @@ function Get-SetupPortableTools {
   }
 
   $tools = New-Object 'System.Collections.Generic.List[object]'
-  $entryMatches = [regex]::Matches($match.Groups[1].Value, "\[ordered\]@\{\s*name='([^']+)';\s*repo='([^']+)';\s*tag='([^']+)';\s*assetName='([^']+)';\s*exeName='([^']+)';\s*versionArgs=@\(([^)]*)\)\s*\}")
+  $entryMatches = [regex]::Matches($match.Groups[1].Value, "\[ordered\]@\{\s*name='([^']+)';\s*repo='([^']+)';\s*tag='([^']+)';\s*assetName='([^']+)';\s*exeName='([^']+)';\s*(?:shimName='([^']+)';\s*)?versionArgs=@\(([^)]*)\)\s*\}")
   foreach ($entry in $entryMatches) {
     $tools.Add([pscustomobject]@{
       name = $entry.Groups[1].Value

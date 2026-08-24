@@ -9,10 +9,21 @@ param(
 
   [string]$VSCodeVersion = 'stable',
 
-  [switch]$Force
+  [switch]$Force,
+
+  [switch]$ForceTools,
+
+  [switch]$ForcePython,
+
+  [switch]$ForceNode,
+
+  [switch]$ForceVSCode
 )
 
-$script:InstallForce = [bool]$Force
+$script:ForceTools = [bool]$Force -or [bool]$ForceTools
+$script:ForcePython = [bool]$Force -or [bool]$ForcePython
+$script:ForceNode = [bool]$Force -or [bool]$ForceNode
+$script:ForceVSCode = [bool]$Force -or [bool]$ForceVSCode
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -57,27 +68,27 @@ $DeprecatedVSCodeExtensionRecommendations = @(
   'saoudrizwan.claude-dev'
 )
 $DefaultPortableTools = @(
-  [ordered]@{ name='uv'; repo='astral-sh/uv'; tag='0.12.5'; assetName='uv-x86_64-pc-windows-msvc.zip'; exeName='uv.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='jq'; repo='jqlang/jq'; tag='jq-1.8.2'; assetName='jq-windows-amd64.exe'; exeName='jq.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='pandoc'; repo='jgm/pandoc'; tag='3.10.2'; assetName='pandoc-3.10.2-windows-x86_64.zip'; exeName='pandoc.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='crane'; repo='google/go-containerregistry'; tag='v0.21.7'; assetName='go-containerregistry_Windows_x86_64.tar.gz'; exeName='crane.exe'; versionArgs=@('version') },
-  [ordered]@{ name='bat'; repo='sharkdp/bat'; tag='v0.26.1'; assetName='bat-v0.26.1-x86_64-pc-windows-msvc.zip'; exeName='bat.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='bottom'; repo='ClementTsang/bottom'; tag='0.14.4'; assetName='bottom_x86_64-pc-windows-msvc.zip'; exeName='btm.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='delta'; repo='dandavison/delta'; tag='0.19.2'; assetName='delta-0.19.2-x86_64-pc-windows-msvc.zip'; exeName='delta.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='dust'; repo='bootandy/dust'; tag='v1.2.4'; assetName='dust-v1.2.4-x86_64-pc-windows-msvc.zip'; exeName='dust.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='fd'; repo='sharkdp/fd'; tag='v10.4.2'; assetName='fd-v10.4.2-x86_64-pc-windows-msvc.zip'; exeName='fd.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='hyperfine'; repo='sharkdp/hyperfine'; tag='v1.20.0'; assetName='hyperfine-v1.20.0-x86_64-pc-windows-msvc.zip'; exeName='hyperfine.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='ripgrep'; repo='BurntSushi/ripgrep'; tag='15.1.0'; assetName='ripgrep-15.1.0-x86_64-pc-windows-msvc.zip'; exeName='rg.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='zoxide'; repo='ajeetdsouza/zoxide'; tag='v0.10.0'; assetName='zoxide-0.10.0-x86_64-pc-windows-msvc.zip'; exeName='zoxide.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='lsd'; repo='lsd-rs/lsd'; tag='v1.2.0'; assetName='lsd-v1.2.0-x86_64-pc-windows-msvc.zip'; exeName='lsd.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='broot'; repo='Canop/broot'; tag='v1.57.0'; assetName='broot_1.57.0.zip'; exeName='x86_64-pc-windows-gnu/broot.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='xh'; repo='ducaale/xh'; tag='v0.26.1'; assetName='xh-v0.26.1-x86_64-pc-windows-msvc.zip'; exeName='xh.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='sd'; repo='chmln/sd'; tag='v1.1.0'; assetName='sd-v1.1.0-x86_64-pc-windows-msvc.zip'; exeName='sd.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='choose'; repo='theryangeary/choose'; tag='v1.3.7'; assetName='choose-x86_64-pc-windows-gnu.exe'; exeName='choose.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='genact'; repo='svenstaro/genact'; tag='v1.5.1'; assetName='genact-1.5.1-x86_64-pc-windows-msvc.exe'; exeName='genact.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='herdr'; repo='herdrdev/herdr'; tag='v0.8.2'; assetName='herdr-windows-x86_64.zip'; exeName='herdr.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='hunkdiff'; repo='modem-dev/hunk'; tag='v0.19.0'; assetName='hunkdiff-windows-x64.tar.gz'; exeName='hunk.exe'; versionArgs=@('--version') },
-  [ordered]@{ name='d2'; repo='d2lang/d2'; tag='v0.7.1'; assetName='d2-v0.7.1-windows-amd64.tar.gz'; exeName='bin/d2.exe'; versionArgs=@('version') }
+  [ordered]@{ name='uv'; repo='astral-sh/uv'; tag='0.12.5'; assetName='uv-x86_64-pc-windows-msvc.zip'; exeName='uv.exe'; shimName='uv.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='jq'; repo='jqlang/jq'; tag='jq-1.8.2'; assetName='jq-windows-amd64.exe'; exeName='jq.exe'; shimName='jq.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='pandoc'; repo='jgm/pandoc'; tag='3.10.2'; assetName='pandoc-3.10.2-windows-x86_64.zip'; exeName='pandoc.exe'; shimName='pandoc.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='crane'; repo='google/go-containerregistry'; tag='v0.21.9'; assetName='go-containerregistry_Windows_x86_64.tar.gz'; exeName='crane.exe'; shimName='crane.cmd'; versionArgs=@('version') },
+  [ordered]@{ name='bat'; repo='sharkdp/bat'; tag='v0.26.1'; assetName='bat-v0.26.1-x86_64-pc-windows-msvc.zip'; exeName='bat.exe'; shimName='bat.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='bottom'; repo='ClementTsang/bottom'; tag='0.14.4'; assetName='bottom_x86_64-pc-windows-msvc.zip'; exeName='btm.exe'; shimName='btm.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='delta'; repo='dandavison/delta'; tag='0.19.2'; assetName='delta-0.19.2-x86_64-pc-windows-msvc.zip'; exeName='delta.exe'; shimName='delta.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='dust'; repo='bootandy/dust'; tag='v1.2.4'; assetName='dust-v1.2.4-x86_64-pc-windows-msvc.zip'; exeName='dust.exe'; shimName='dust.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='fd'; repo='sharkdp/fd'; tag='v10.4.2'; assetName='fd-v10.4.2-x86_64-pc-windows-msvc.zip'; exeName='fd.exe'; shimName='fd.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='hyperfine'; repo='sharkdp/hyperfine'; tag='v1.20.0'; assetName='hyperfine-v1.20.0-x86_64-pc-windows-msvc.zip'; exeName='hyperfine.exe'; shimName='hyperfine.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='ripgrep'; repo='BurntSushi/ripgrep'; tag='15.1.0'; assetName='ripgrep-15.1.0-x86_64-pc-windows-msvc.zip'; exeName='rg.exe'; shimName='rg.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='zoxide'; repo='ajeetdsouza/zoxide'; tag='v0.10.0'; assetName='zoxide-0.10.0-x86_64-pc-windows-msvc.zip'; exeName='zoxide.exe'; shimName='zoxide.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='lsd'; repo='lsd-rs/lsd'; tag='v1.2.0'; assetName='lsd-v1.2.0-x86_64-pc-windows-msvc.zip'; exeName='lsd.exe'; shimName='lsd.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='broot'; repo='Canop/broot'; tag='v1.57.0'; assetName='broot_1.57.0.zip'; exeName='x86_64-pc-windows-gnu/broot.exe'; shimName='broot.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='xh'; repo='ducaale/xh'; tag='v0.26.1'; assetName='xh-v0.26.1-x86_64-pc-windows-msvc.zip'; exeName='xh.exe'; shimName='xh.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='sd'; repo='chmln/sd'; tag='v1.1.0'; assetName='sd-v1.1.0-x86_64-pc-windows-msvc.zip'; exeName='sd.exe'; shimName='sd.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='choose'; repo='theryangeary/choose'; tag='v1.3.7'; assetName='choose-x86_64-pc-windows-gnu.exe'; exeName='choose.exe'; shimName='choose.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='genact'; repo='svenstaro/genact'; tag='v1.5.1'; assetName='genact-1.5.1-x86_64-pc-windows-msvc.exe'; exeName='genact.exe'; shimName='genact.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='herdr'; repo='herdrdev/herdr'; tag='v0.8.2'; assetName='herdr-windows-x86_64.zip'; exeName='herdr.exe'; shimName='herdr.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='hunkdiff'; repo='modem-dev/hunk'; tag='v0.19.0'; assetName='hunkdiff-windows-x64.tar.gz'; exeName='hunk.exe'; shimName='hunk.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='d2'; repo='d2lang/d2'; tag='v0.7.1'; assetName='d2-v0.7.1-windows-amd64.tar.gz'; exeName='bin/d2.exe'; shimName='d2.cmd'; versionArgs=@('version') }
 )
 $DefaultPipPackages = @(
   [ordered]@{ name='setuptools' },
@@ -191,10 +202,11 @@ URL からファイルをダウンロードし、キャッシュ済みの場合�
 function Download-FileCached {
     param(
     [Parameter(Mandatory)][string]$Url,
-    [Parameter(Mandatory)][string]$FileName
+    [Parameter(Mandatory)][string]$FileName,
+    [switch]$ForceRefresh
   )
   $dest = Join-Path $PkgDir $FileName
-  if ((Test-Path -LiteralPath $dest) -and (-not $script:InstallForce)) {
+  if ((Test-Path -LiteralPath $dest) -and (-not $ForceRefresh)) {
     Write-Log "Using cached file: $FileName" 'OK'
     return $dest
   }
@@ -214,12 +226,13 @@ URL とファイル名を持つ候補一覧です。
 function Download-FirstAvailableCached {
     param(
     [Parameter(Mandatory)][object[]]$Candidates,
-    [Parameter(Mandatory)][string]$ErrorMessage
+    [Parameter(Mandatory)][string]$ErrorMessage,
+    [switch]$ForceRefresh
   )
 
   foreach ($candidate in $Candidates) {
     try {
-      return Download-FileCached $candidate.Url $candidate.FileName
+      return Download-FileCached $candidate.Url $candidate.FileName -ForceRefresh:$ForceRefresh
     } catch {
       Write-Log "Download candidate failed: $($candidate.Url) ($($_.Exception.Message))" 'WARN'
     }
@@ -360,7 +373,8 @@ Python のインストール先ディレクトリです。
 function Install-PythonEmbedded {
     param(
     [Parameter(Mandatory)][string]$Destination,
-    [Parameter(Mandatory)][string]$Version
+    [Parameter(Mandatory)][string]$Version,
+    [switch]$ForceRefresh
   )
   Write-Log "Installing Python $Version to: $Destination" 'STEP'
   $pyCompact = $Version.Replace('.', '')
@@ -375,7 +389,8 @@ function Install-PythonEmbedded {
         FileName = "python-$Version-embeddable-amd64.zip"
       }
     ) `
-    -ErrorMessage "Could not find the Windows embeddable zip for Python $Version. Specify a version that provides python-$Version-embed-amd64.zip or python-$Version-embeddable-amd64.zip at https://www.python.org/ftp/python/$Version/."
+    -ErrorMessage "Could not find the Windows embeddable zip for Python $Version. Specify a version that provides python-$Version-embed-amd64.zip or python-$Version-embeddable-amd64.zip at https://www.python.org/ftp/python/$Version/." `
+    -ForceRefresh:$ForceRefresh
   Expand-ZipClean $zip $Destination
   New-Directory (Join-Path $Destination 'Lib/site-packages')
 
@@ -430,7 +445,7 @@ function Install-PipFromWheel {
   $meta = Invoke-RestMethod -Uri $metaUrl
   $wheel = $meta.urls | Where-Object { $_.packagetype -eq 'bdist_wheel' -and $_.filename -like 'pip-*-py3-none-any.whl' } | Select-Object -First 1
   if ($null -eq $wheel) { throw 'Could not find a pip wheel.' }
-  $pipWheel = Download-FileCached $wheel.url $wheel.filename
+  $pipWheel = Download-FileCached $wheel.url $wheel.filename -ForceRefresh
 
   $pythonDir = Split-Path -Parent $PythonExe
   $sitePackages = Join-Path $pythonDir 'Lib/site-packages'
@@ -478,12 +493,13 @@ Node.js のインストール先ディレクトリです。
 function Install-NodeZip {
     param(
     [Parameter(Mandatory)][string]$Destination,
-    [Parameter(Mandatory)][string]$Version
+    [Parameter(Mandatory)][string]$Version,
+    [switch]$ForceRefresh
   )
   Write-Log "Installing Node.js $Version to: $Destination" 'STEP'
   $tag = Get-VersionTag $Version
   $url = "https://nodejs.org/dist/$tag/node-$tag-win-x64.zip"
-  $zip = Download-FileCached $url "node-$tag-win-x64.zip"
+  $zip = Download-FileCached $url "node-$tag-win-x64.zip" -ForceRefresh:$ForceRefresh
   Expand-ZipClean $zip $Destination
 }
 
@@ -498,10 +514,10 @@ owner/name 形式の GitHub repository 名です。
 ダウンロード対象の release tag です。
 .PARAMETER AssetName
 ダウンロード対象の asset 名です。
-.PARAMETER BinDirectory
-実行ファイルを配置するディレクトリです。
+.PARAMETER Destination
+インストール先ディレクトリです。
 .PARAMETER ExeName
-代表コマンドとして検証する実行ファイル名です。archive 内の相対パスを指定できます。
+配置後の実行ファイル名です。archive 内の相対パスを指定できます。
 #>
 function Install-GitHubPortableTool {
     param(
@@ -509,55 +525,46 @@ function Install-GitHubPortableTool {
     [Parameter(Mandatory)][string]$Repo,
     [Parameter(Mandatory)][string]$Tag,
     [Parameter(Mandatory)][string]$AssetName,
-    [Parameter(Mandatory)][string]$BinDirectory,
-    [Parameter(Mandatory)][string]$ExeName
+    [Parameter(Mandatory)][string]$Destination,
+    [Parameter(Mandatory)][string]$ExeName,
+    [switch]$ForceRefresh
   )
 
-  Write-Log "Installing $Name from GitHub Releases to: $BinDirectory" 'STEP'
+  Write-Log "Installing $Name from GitHub Releases to: $Destination" 'STEP'
   Write-Log "$Name release asset: $Tag / $AssetName" 'INFO'
   if ($Tag -in @('latest','stable')) { throw "$Name must use a fixed release tag, not '$Tag'." }
   $url = "https://github.com/$Repo/releases/download/$Tag/$AssetName"
   $cacheName = "$Name-$Tag-$AssetName"
-  $download = Download-FileCached $url $cacheName
-  New-Directory $BinDirectory
+  $download = Download-FileCached $url $cacheName -ForceRefresh:$ForceRefresh
 
   if ($AssetName.EndsWith('.exe', [StringComparison]::OrdinalIgnoreCase) -or
       (-not ($AssetName -match '\.(zip|tar\.gz)$'))) {
-    Copy-Item -LiteralPath $download -Destination (Join-Path $BinDirectory (Split-Path -Leaf $ExeName)) -Force
+    New-Directory $Destination
+    Copy-Item -LiteralPath $download -Destination (Join-Path $Destination $ExeName) -Force
     return [pscustomobject]@{ Name=$Name; Success=$true; Reason='' }
   }
 
-  $tmp = Join-Path $TmpDir ('portable-tool-' + [guid]::NewGuid().ToString('N'))
-  New-Directory $tmp
-  try {
-    if ($AssetName.EndsWith('.zip', [StringComparison]::OrdinalIgnoreCase)) {
-      Expand-Archive -LiteralPath $download -DestinationPath $tmp -Force
-    } elseif ($AssetName.EndsWith('.tar.gz', [StringComparison]::OrdinalIgnoreCase)) {
-      Invoke-Checked -FilePath 'tar.exe' -Arguments @('-xzf', $download, '-C', $tmp) -LogOnly
-    } else {
-      $reason = "asset '$AssetName' is not a supported portable .zip, .tar.gz, or .exe"
-      Write-Log "$Name was skipped: $reason." 'WARN'
-      return [pscustomobject]@{ Name=$Name; Success=$false; Reason=$reason }
-    }
-
-    $executables = @(Get-ChildItem -LiteralPath $tmp -Recurse -File -Filter '*.exe')
-    if ($executables.Count -eq 0) {
-      throw "No .exe files were found in $AssetName."
-    }
-
-    foreach ($executable in $executables) {
-      Copy-Item -LiteralPath $executable.FullName -Destination (Join-Path $BinDirectory $executable.Name) -Force
-    }
-
-    $expected = Join-Path $BinDirectory (Split-Path -Leaf $ExeName)
+  if ($AssetName.EndsWith('.zip', [StringComparison]::OrdinalIgnoreCase)) {
+    Expand-ZipClean $download $Destination
+    $expected = Join-Path $Destination $ExeName
     if (-not (Test-Path -LiteralPath $expected)) {
-      throw "Expected executable was not copied for ${Name}: $expected"
+      throw "Expected executable was not found for ${Name}: $expected"
     }
-
     return [pscustomobject]@{ Name=$Name; Success=$true; Reason='' }
-  } finally {
-    Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
   }
+
+  if ($AssetName.EndsWith('.tar.gz', [StringComparison]::OrdinalIgnoreCase)) {
+    Expand-TarGzClean $download $Destination
+    $expected = Join-Path $Destination $ExeName
+    if (-not (Test-Path -LiteralPath $expected)) {
+      throw "Expected executable was not found for ${Name}: $expected"
+    }
+    return [pscustomobject]@{ Name=$Name; Success=$true; Reason='' }
+  }
+
+  $reason = "asset '$AssetName' is not a supported portable .zip, .tar.gz, or .exe"
+  Write-Log "$Name was skipped: $reason." 'WARN'
+  return [pscustomobject]@{ Name=$Name; Success=$false; Reason=$reason }
 }
 
 <#
@@ -565,13 +572,14 @@ function Install-GitHubPortableTool {
 GitHub Releases から portable CLI tools をまとめてインストールします。
 .PARAMETER Tools
 portable CLI tool manifest です。
-.PARAMETER BinDirectory
-実行ファイルを配置するディレクトリです。
+.PARAMETER Destinations
+ツール名とインストール先ディレクトリの対応表です。
 #>
 function Install-PortableCliTools {
     param(
     [Parameter(Mandatory)][object[]]$Tools,
-    [Parameter(Mandatory)][string]$BinDirectory
+    [Parameter(Mandatory)][hashtable]$Destinations,
+    [switch]$ForceRefresh
   )
 
   $failures = New-Object 'System.Collections.Generic.List[object]'
@@ -582,8 +590,9 @@ function Install-PortableCliTools {
         -Repo $tool.repo `
         -Tag $tool.tag `
         -AssetName $tool.assetName `
-        -BinDirectory $BinDirectory `
-        -ExeName $tool.exeName
+        -Destination $Destinations[$tool.name] `
+        -ExeName $tool.exeName `
+        -ForceRefresh:$ForceRefresh
       if (-not $result.Success) {
         $failures.Add($result) | Out-Null
       }
@@ -661,12 +670,13 @@ VSCode のインストール先ディレクトリです。
 function Install-VSCodeZip {
     param(
     [Parameter(Mandatory)][string]$Destination,
-    [Parameter(Mandatory)][string]$Version
+    [Parameter(Mandatory)][string]$Version,
+    [switch]$ForceRefresh
   )
   Write-Log "Installing VSCode $Version to: $Destination" 'STEP'
   $versionSegment = if ($Version -in @('stable','latest')) { 'latest' } else { $Version }
   $url = "https://update.code.visualstudio.com/$versionSegment/win32-x64-archive/stable"
-  $zip = Download-FileCached $url "vscode-$versionSegment-win32-x64-archive.zip"
+  $zip = Download-FileCached $url "vscode-$versionSegment-win32-x64-archive.zip" -ForceRefresh:$ForceRefresh
   $dataDir = Join-Path $Destination 'data'
   $dataBackupDir = $null
   if (Test-Path -LiteralPath $dataDir) {
@@ -775,9 +785,13 @@ function Write-VSCodeSettings {
     [Parameter(Mandatory)][string[]]$PowerShellPathEntries
   )
   $settingsPath = Join-Path $VSCodeDir 'data/user-data/User/settings.json'
+  if (Test-Path -LiteralPath $settingsPath) {
+    Write-Log "Existing VSCode settings found; leaving it unchanged: $settingsPath" 'INFO'
+    return
+  }
+
   $powerShellEnvPath = ($PowerShellPathEntries -join ';').Replace('\','\\')
-  $settings = Read-JsonObjectFile $settingsPath
-  if ($null -eq $settings) { return }
+  $settings = [ordered]@{}
 
   $settings['terminal.integrated.defaultProfile.windows'] = 'PowerShell-Portable'
 
@@ -872,6 +886,49 @@ function Install-VSCodeExtensions {
       '--install-extension', $extensionId,
       '--force'
     ) -LogOnly
+  }
+}
+
+<#
+.SYNOPSIS
+.local/bin に配置する cmd shim を生成します。
+.PARAMETER Name
+生成する shim のファイル名です。
+.PARAMETER TargetRelativePath
+Root から見た実体コマンドの相対パスです。
+#>
+function Write-CmdShim {
+    param(
+    [Parameter(Mandatory)][string]$Name,
+    [Parameter(Mandatory)][string]$TargetRelativePath
+  )
+
+  New-Directory $BinDir
+  $shimPath = Join-Path $BinDir $Name
+  $target = $TargetRelativePath -replace '/', '\'
+  $body = @"
+@echo off
+setlocal
+set "ROOT=%~dp0..\.."
+"%ROOT%\$target" %*
+exit /b %ERRORLEVEL%
+"@
+  Set-Content -LiteralPath $shimPath -Value $body -Encoding ASCII
+}
+
+<#
+.SYNOPSIS
+portable tools 用の cmd shim を .local/bin にまとめて生成します。
+.PARAMETER Tools
+portable CLI tool manifest です。
+#>
+function Write-PortableBinShims {
+    param([Parameter(Mandatory)][object[]]$Tools)
+
+  foreach ($tool in $Tools) {
+    Write-CmdShim `
+      -Name $tool.shimName `
+      -TargetRelativePath ".local/opt/$($tool.name)/$($tool.exeName)"
   }
 }
 
@@ -1009,37 +1066,34 @@ try {
   $NodeDir   = Join-Path $OptDir 'nodejs'
   $VSCodeDir = Join-Path $OptDir 'vscode'
   $PortableTools = @($DefaultPortableTools)
-  $LegacyPortableToolDirs = @($PortableTools | ForEach-Object { Join-Path $OptDir $_.name })
-  $LegacyPortableToolShims = @($PortableTools | ForEach-Object {
-    Join-Path $BinDir ([IO.Path]::ChangeExtension((Split-Path -Leaf $_.exeName), '.cmd'))
-  })
-
-  foreach ($p in @($PythonDir,$NodeDir,$VSCodeDir,$BinDir) + $LegacyPortableToolDirs + $LegacyPortableToolShims) { Assert-UnderDesktop $p }
-  foreach ($p in $LegacyPortableToolDirs) {
-    if (Test-Path -LiteralPath $p) {
-      Remove-Item -LiteralPath $p -Recurse -Force
-    }
+  $PortableToolDirs = @{}
+  foreach ($tool in $PortableTools) {
+    $PortableToolDirs[$tool.name] = Join-Path $OptDir $tool.name
   }
-  foreach ($p in $LegacyPortableToolShims) {
+  $LegacyPortableToolBins = @($PortableTools | ForEach-Object { Join-Path $BinDir (Split-Path -Leaf $_.exeName) })
+
+  foreach ($p in @($PythonDir,$NodeDir,$VSCodeDir,$BinDir) + $PortableToolDirs.Values + $LegacyPortableToolBins) { Assert-UnderDesktop $p }
+  foreach ($p in $LegacyPortableToolBins) {
     if (Test-Path -LiteralPath $p) {
       Remove-Item -LiteralPath $p -Force
     }
   }
 
-  Install-PythonEmbedded -Destination $PythonDir -Version $PythonVersion
+  Install-PythonEmbedded -Destination $PythonDir -Version $PythonVersion -ForceRefresh:$script:ForcePython
   $PythonExe = Join-Path $PythonDir 'python.exe'
   Install-PipFromWheel $PythonExe
   $PipCmd = Join-Path $PythonDir 'Scripts/pip.cmd'
   if (-not (Test-Path -LiteralPath $PipCmd)) {
     throw "pip launcher was not created: $PipCmd"
   }
-  Install-NodeZip -Destination $NodeDir -Version $NodejsVersion
+  Install-NodeZip -Destination $NodeDir -Version $NodejsVersion -ForceRefresh:$script:ForceNode
   $NpmCmd = Join-Path $NodeDir 'npm.cmd'
   if (-not (Test-Path -LiteralPath $NpmCmd)) {
     throw "npm launcher was not created: $NpmCmd"
   }
-  Install-PortableCliTools -Tools $PortableTools -BinDirectory $BinDir
-  Install-VSCodeZip -Destination $VSCodeDir -Version $VSCodeVersion
+  Install-PortableCliTools -Tools $PortableTools -Destinations $PortableToolDirs -ForceRefresh:$script:ForceTools
+  Install-VSCodeZip -Destination $VSCodeDir -Version $VSCodeVersion -ForceRefresh:$script:ForceVSCode
+  Write-PortableBinShims -Tools $PortableTools
 
   $NodeExe = Join-Path $NodeDir 'node.exe'
   $CodeCmd = Join-Path $VSCodeDir 'bin/code.cmd'
@@ -1074,8 +1128,8 @@ try {
   Test-CommandFile 'node' $NodeExe @('--version')
   Test-CommandFile 'npm' $NpmCmd @('--version')
   foreach ($tool in $PortableTools) {
-    $toolExe = Join-Path $BinDir (Split-Path -Leaf $tool.exeName)
-    Test-CommandFile $tool.name $toolExe @($tool.versionArgs)
+    $toolCmd = Join-Path $BinDir $tool.shimName
+    Test-CommandFile $tool.name $toolCmd @($tool.versionArgs)
   }
   Test-CommandFile 'code' $CodeCmd @('--version')
 

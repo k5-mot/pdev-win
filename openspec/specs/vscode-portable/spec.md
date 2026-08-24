@@ -34,16 +34,23 @@ The standard bootstrap SHALL preserve existing VS Code portable user data and ex
 
 ### Requirement: VS Code settings files
 
-The bootstrap SHALL generate VS Code user settings and extension recommendations in the portable user data directory.
+The bootstrap SHALL generate VS Code user settings only when no existing `settings.json` is present, and SHALL maintain extension recommendations in the portable user data directory.
 
 #### Scenario: Settings are generated
 
 - **WHEN** setup writes VS Code configuration
+- **AND** no `settings.json` exists under `$Root\.local\opt\vscode\data\user-data\User`
 - **THEN** `settings.json` and `extensions.json` exist under `$Root\.local\opt\vscode\data\user-data\User`
+
+#### Scenario: Existing settings are preserved
+
+- **WHEN** setup writes VS Code configuration
+- **AND** `settings.json` already exists under `$Root\.local\opt\vscode\data\user-data\User`
+- **THEN** setup leaves `settings.json` unchanged
 
 ### Requirement: Default integrated terminal
 
-VS Code settings SHALL use `PowerShell-Portable` as the default integrated terminal profile.
+Generated VS Code settings SHALL use `PowerShell-Portable` as the default integrated terminal profile.
 
 #### Scenario: User opens a terminal in portable VS Code
 
@@ -61,14 +68,13 @@ The standard setup SHALL NOT create a Cygwin terminal profile; `setup_cygwin.ps1
 
 ### Requirement: VS Code UI settings
 
-Generated VS Code settings SHALL set the theme and command center preference without deleting unrelated user settings.
+Generated VS Code settings SHALL set the theme and command center preference.
 
 #### Scenario: Settings are inspected
 
 - **WHEN** generated VS Code settings are read
 - **THEN** `workbench.colorTheme` is `Visual Studio Dark`
 - **AND** `window.commandCenter` is disabled
-- **AND** previously generated chat-related settings are removed when present
 
 ### Requirement: VS Code extension set
 

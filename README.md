@@ -65,10 +65,10 @@ cd "$env:USERPROFILE\Desktop\pdev-win"
 powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1 -Root "$env:USERPROFILE\Desktop\pdev"
 ```
 
-既存キャッシュや展開先を上書きする場合は `-Force` を付けます。
+既存キャッシュをまとめて再取得する場合は `-Force` を付けます。対象を絞る場合は `-ForceTools`, `-ForcePython`, `-ForceNode`, `-ForceVSCode` を使います。
 
 ```powershell
-# 既存のダウンロードキャッシュや展開先を再作成する。
+# 既存のダウンロードキャッシュをまとめて再取得する。
 powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1 `
   -Root "$env:USERPROFILE\Desktop\pdev" `
   -Force

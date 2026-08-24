@@ -5,12 +5,12 @@ Define the standard `setup.ps1` bootstrap contract: accepted arguments, pinned v
 ## Requirements
 ### Requirement: Standard setup arguments
 
-`setup.ps1` SHALL expose `Root`, core tool version arguments, `VSCodeVersion`, and `Force`, and SHALL NOT expose `PipVersion`, `SkipVSCodeLaunch`, or portable CLI tool version arguments.
+`setup.ps1` SHALL expose `Root`, core tool version arguments, `VSCodeVersion`, `Force`, `ForceTools`, `ForcePython`, `ForceNode`, and `ForceVSCode`, and SHALL NOT expose `PipVersion`, `SkipVSCodeLaunch`, or portable CLI tool version arguments.
 
 #### Scenario: User customizes setup
 
 - **WHEN** a user runs `setup.ps1`
-- **THEN** they can set `Root`, `PythonVersion`, `NodejsVersion`, `VSCodeVersion`, and `Force`
+- **THEN** they can set `Root`, `PythonVersion`, `NodejsVersion`, `VSCodeVersion`, `Force`, `ForceTools`, `ForcePython`, `ForceNode`, and `ForceVSCode`
 - **AND** `Root` still resolves under Desktop
 
 ### Requirement: Version pins
@@ -20,8 +20,8 @@ The standard bootstrap SHALL maintain explicit defaults for core versioned tools
 #### Scenario: User omits arguments
 
 - **WHEN** `setup.ps1` runs with defaults
-- **THEN** Python defaults to `3.12.10`
-- **AND** Node.js defaults to `24.16.0`
+- **THEN** Python defaults to `3.12.14`
+- **AND** Node.js defaults to `24.19.0`
 - **AND** VS Code defaults to `stable`
 - **AND** uv is pinned to `0.12.5`
 - **AND** jq is pinned to `jq-1.8.2`
@@ -56,29 +56,29 @@ The standard bootstrap SHALL perform the required setup sequence before reportin
 #### Scenario: Standard setup runs
 
 - **WHEN** `setup.ps1` executes
-- **THEN** it enables TLS 1.2 when supported, validates root directories, creates required directories, downloads requested core tool versions and pinned portable CLI tools, reuses cache unless `Force` is set, installs core tool bodies under `.local/opt` and portable CLI executables under `.local/bin`, configures PATH and cache environment variables, writes VS Code configuration, installs VS Code extensions, writes launchers, installs additional pip and npm packages, and verifies command availability
+- **THEN** it enables TLS 1.2 when supported, validates root directories, creates required directories, downloads requested core tool versions and pinned portable CLI tools, reuses cache unless `Force` or the matching component force switch is set, installs core tool bodies and portable CLI tool bodies under `.local/opt`, creates portable CLI cmd shims under `.local/bin`, configures PATH and cache environment variables, writes VS Code configuration only when no settings file exists, installs VS Code extensions, writes launchers, installs additional pip and npm packages, and verifies command availability
 
 ### Requirement: Cached download behavior
 
-The bootstrap SHALL reuse cached downloads unless `Force` is set.
+The bootstrap SHALL reuse cached downloads unless `Force` or a matching component force switch is set.
 
 #### Scenario: Cached artifact exists
 
 - **WHEN** a download target already exists under `.local/pkg`
-- **AND** `Force` is not set
+- **AND** `Force` and the matching component force switch are not set
 - **THEN** setup reuses the cached file
 
 ### Requirement: GitHub portable CLI tools
 
-The bootstrap SHALL install GitHub Releases based portable CLI tool executables into `.local/bin` from fixed release tags and asset names.
+The bootstrap SHALL install GitHub Releases based portable CLI tool bodies under `.local/opt` from fixed release tags and asset names, and expose them through `.local/bin` cmd shims.
 
 #### Scenario: GitHub tool asset is downloaded
 
-- **WHEN** a built-in portable CLI tool entry defines `name`, `repo`, `tag`, `assetName`, `exeName`, and `versionArgs`
+- **WHEN** a built-in portable CLI tool entry defines `name`, `repo`, `tag`, `assetName`, `exeName`, `shimName`, and `versionArgs`
 - **THEN** setup downloads the direct asset URL `https://github.com/{repo}/releases/download/{tag}/{assetName}`
-- **AND** copies `.exe` assets or archive-contained `.exe` files into `.local/bin`
-- **AND** removes any legacy `.local/opt/<tool>` directory for those portable CLI tools
-- **AND** removes any legacy `.local/bin/<tool>.cmd` wrapper for those portable CLI tools
+- **AND** expands or places the asset under `.local/opt/<tool>`
+- **AND** creates `.local/bin/{shimName}` to delegate to `.local/opt/<tool>/{exeName}`
+- **AND** removes stale direct `.local/bin/*.exe` copies from the previous bin-only layout for those portable CLI tools
 
 ### Requirement: No GitHub release discovery in standard setup
 
