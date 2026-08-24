@@ -1,7 +1,7 @@
 # portable-layout Specification
 
 ## Purpose
-Define the portable root layout, directory ownership rules, shim placement, cache/log/temp locations, Codex config placement, and built-in portable tool manifest behavior.
+Define the portable root layout, directory ownership rules, command binary placement, cache/log/temp locations, Codex config placement, and built-in portable tool manifest behavior.
 ## Requirements
 ### Requirement: Portable root layout
 
@@ -11,7 +11,7 @@ The portable environment SHALL use a predictable root layout with `.local`, `.co
 
 - **WHEN** setup creates a portable root
 - **THEN** `.local/opt`, `.local/pkg`, `.local/logs`, `.local/tmp`, `.config/pip`, and `.config/codex` are used for installed state
-- **AND** standard setup uses `.local/bin` for command shims
+- **AND** standard setup uses `.local/bin` for command binaries
 - **AND** mise setup uses `.local/share/mise/shims` for command shims
 - **AND** `VSCode.cmd` and `PowerShell.cmd` are placed at the root
 
@@ -25,15 +25,15 @@ The portable root SHALL keep tool bodies, settings, caches, logs, and temporary 
 - **THEN** root-level command files are launchers
 - **AND** installed tools and mutable state live under `.local` or `.config`
 
-### Requirement: Bin shim directory
+### Requirement: Bin command directory
 
-For standard setup, `.local/bin` SHALL contain cmd shims that delegate to tool executables under `.local/opt`.
+For standard setup, `.local/bin` SHALL contain built-in portable CLI `.exe` files directly and SHALL NOT contain generated cmd shims for those tools.
 
-#### Scenario: Fixed CLI shim is generated
+#### Scenario: Fixed CLI executable is installed
 
 - **WHEN** setup installs a fixed standalone CLI
-- **THEN** the generated shim is placed in `.local/bin`
-- **AND** it delegates to the executable under `.local/opt`
+- **THEN** the executable is placed in `.local/bin`
+- **AND** no generated `.cmd` wrapper is required for that CLI
 
 ### Requirement: Mise shim directory
 
@@ -47,12 +47,13 @@ For mise setup, `.local/share/mise/shims` SHALL be the primary command shim dire
 
 ### Requirement: Tool body directory
 
-`.local/opt` SHALL contain extracted or placed tool bodies.
+`.local/opt` SHALL contain multi-file tool bodies and SHALL NOT contain built-in portable CLI tool bodies from the standard manifest.
 
 #### Scenario: Tool is installed
 
-- **WHEN** setup installs a tool
+- **WHEN** setup installs Python, Node.js, VS Code, Cygwin, or other tools that require a directory body
 - **THEN** the tool body is placed under `.local/opt/<tool>`
+- **AND** GitHub Releases based standalone CLI tools from the standard manifest are installed as executables under `.local/bin`
 
 ### Requirement: Package and cache directory
 
@@ -90,5 +91,5 @@ For mise setup, `.local/share/mise/shims` SHALL be the primary command shim dire
 #### Scenario: Manifest entries are used
 
 - **WHEN** `setup.ps1` installs portable CLI tools
-- **THEN** each entry defines `name`, `repo`, `tag`, `assetName`, `exeName`, `shimName`, and `versionArgs`
+- **THEN** each entry defines `name`, `repo`, `tag`, `assetName`, `exeName`, and `versionArgs`
 - **AND** setup does not load `config/portable-tools.json`

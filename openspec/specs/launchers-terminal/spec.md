@@ -19,7 +19,7 @@ The standard bootstrap SHALL create `$Root\VSCode.cmd` and `$Root\PowerShell.cmd
 #### Scenario: VS Code launcher runs
 
 - **WHEN** `VSCode.cmd` executes
-- **THEN** it adds `.local\bin` and required `.local\opt` directories to PATH
+- **THEN** it adds `.local\bin` and required runtime `.local\opt` directories to PATH
 - **AND** sets `PIP_CONFIG_FILE`, `PIP_CACHE_DIR`, `UV_CACHE_DIR`, `npm_config_cache`, `CODEX_HOME`, and `CODEX_SQLITE_HOME`
 - **AND** starts `Code.exe` with `--user-data-dir`, `--extensions-dir`, `--disable-gpu`, and `--no-sandbox`
 - **AND** exits with code 0 after launch
@@ -31,7 +31,7 @@ The standard bootstrap SHALL create `$Root\VSCode.cmd` and `$Root\PowerShell.cmd
 #### Scenario: PowerShell launcher runs
 
 - **WHEN** `PowerShell.cmd` executes
-- **THEN** it adds `.local\bin` and required `.local\opt` directories to PATH
+- **THEN** it adds `.local\bin` and required runtime `.local\opt` directories to PATH
 - **AND** configures cache-related environment variables for the portable root
 - **AND** starts Windows PowerShell
 

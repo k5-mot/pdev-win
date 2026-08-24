@@ -20,7 +20,7 @@ Setup SHALL validate installed tools by checking portable paths and version comm
 #### Scenario: Tool verification runs
 
 - **WHEN** setup verifies installed tools
-- **THEN** it checks expected executable or shim paths
+- **THEN** it checks expected executable paths
 - **AND** runs version commands for installed tools
 
 ### Requirement: GitHub Actions bootstrap validation

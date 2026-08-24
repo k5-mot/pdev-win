@@ -1,7 +1,7 @@
 # bootstrap-toolchain Specification
 
 ## Purpose
-Define the standard `setup.ps1` bootstrap contract: accepted arguments, pinned versions, download/cache behavior, portable CLI installation, shims, and portable-path verification.
+Define the standard `setup.ps1` bootstrap contract: accepted arguments, pinned versions, download/cache behavior, portable CLI installation, and portable-path verification.
 ## Requirements
 ### Requirement: Standard setup arguments
 
@@ -56,7 +56,7 @@ The standard bootstrap SHALL perform the required setup sequence before reportin
 #### Scenario: Standard setup runs
 
 - **WHEN** `setup.ps1` executes
-- **THEN** it enables TLS 1.2 when supported, validates root directories, creates required directories, downloads requested core tool versions and pinned portable CLI tools, reuses cache unless `Force` is set, installs tools under `.local/opt`, configures PATH and cache environment variables, writes VS Code configuration, copies Codex config templates when present, installs VS Code extensions, writes launchers, installs additional pip and npm packages, and verifies command availability
+- **THEN** it enables TLS 1.2 when supported, validates root directories, creates required directories, downloads requested core tool versions and pinned portable CLI tools, reuses cache unless `Force` is set, installs core tool bodies under `.local/opt` and portable CLI executables under `.local/bin`, configures PATH and cache environment variables, writes VS Code configuration, copies Codex config templates when present, installs VS Code extensions, writes launchers, installs additional pip and npm packages, and verifies command availability
 
 ### Requirement: Cached download behavior
 
@@ -70,14 +70,15 @@ The bootstrap SHALL reuse cached downloads unless `Force` is set.
 
 ### Requirement: GitHub portable CLI tools
 
-The bootstrap SHALL install GitHub Releases based portable CLI tools into `.local/opt` from fixed release tags and asset names, and create shims where configured.
+The bootstrap SHALL install GitHub Releases based portable CLI tool executables into `.local/bin` from fixed release tags and asset names.
 
 #### Scenario: GitHub tool asset is downloaded
 
-- **WHEN** a built-in portable CLI tool entry defines `name`, `repo`, `tag`, `assetName`, `exeName`, `shimName`, and `versionArgs`
+- **WHEN** a built-in portable CLI tool entry defines `name`, `repo`, `tag`, `assetName`, `exeName`, and `versionArgs`
 - **THEN** setup downloads the direct asset URL `https://github.com/{repo}/releases/download/{tag}/{assetName}`
-- **AND** expands or places the asset under `.local/opt`
-- **AND** creates a shim under `.local/bin` when configured
+- **AND** copies `.exe` assets or archive-contained `.exe` files into `.local/bin`
+- **AND** removes any legacy `.local/opt/<tool>` directory for those portable CLI tools
+- **AND** removes any legacy `.local/bin/<tool>.cmd` wrapper for those portable CLI tools
 
 ### Requirement: No GitHub release discovery in standard setup
 
@@ -112,7 +113,7 @@ The bootstrap SHALL aggregate unresolved portable CLI tools and fail after repor
 
 ### Requirement: Verification prefers portable paths
 
-The bootstrap SHALL verify tool commands from portable shims or portable executable paths instead of relying on user or system PATH.
+The bootstrap SHALL verify tool commands from portable executable paths instead of relying on user or system PATH.
 
 #### Scenario: Same command exists on system PATH
 
