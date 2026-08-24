@@ -162,9 +162,7 @@ function Assert-UnderDesktop {
 #>
 function New-Directory {
     param([Parameter(Mandatory)][string]$Path)
-  if (-not (Test-Path -LiteralPath $Path)) {
-    New-Item -ItemType Directory -Force -Path $Path | Out-Null
-  }
+  New-Item -ItemType Directory -Force -Path $Path | Out-Null
 }
 
 <#
@@ -325,28 +323,22 @@ function Invoke-Checked {
     [switch]$LogOnly
   )
   Write-Log "Running: $FilePath $($Arguments -join ' ')" 'INFO' -LogOnly:$LogOnly
-  if (-not $LogOnly) {
-    $p = Start-Process -FilePath $FilePath -ArgumentList $Arguments -WorkingDirectory $WorkingDirectory -Wait -PassThru -NoNewWindow
-    if ($p.ExitCode -ne 0) { throw "Command failed with ExitCode=$($p.ExitCode): $FilePath" }
-    return
-  }
-
-  $stdout = Join-Path $TmpDir ('process-{0}-stdout.log' -f [guid]::NewGuid().ToString('N'))
-  $stderr = Join-Path $TmpDir ('process-{0}-stderr.log' -f [guid]::NewGuid().ToString('N'))
+  Push-Location -LiteralPath $WorkingDirectory
   try {
-    $p = Start-Process -FilePath $FilePath -ArgumentList $Arguments -WorkingDirectory $WorkingDirectory -Wait -PassThru -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
-    foreach ($path in @($stdout, $stderr)) {
-      if (Test-Path -LiteralPath $path) {
-        $content = Get-Content -LiteralPath $path -ErrorAction SilentlyContinue
-        if ($content) {
-          Add-Content -LiteralPath $LogFile -Value $content -Encoding UTF8 -ErrorAction SilentlyContinue
-        }
+    if ($LogOnly) {
+      $output = & $FilePath @Arguments 2>&1
+      $exitCode = $LASTEXITCODE
+      if ($output) {
+        $output | Add-Content -LiteralPath $LogFile -Encoding UTF8 -ErrorAction SilentlyContinue
       }
+    } else {
+      & $FilePath @Arguments
+      $exitCode = $LASTEXITCODE
     }
-    if ($p.ExitCode -ne 0) { throw "Command failed with ExitCode=$($p.ExitCode): $FilePath" }
+
+    if ($exitCode -ne 0) { throw "Command failed with ExitCode=$($exitCode): $FilePath" }
   } finally {
-    Remove-Item -LiteralPath $stdout -Force -ErrorAction SilentlyContinue
-    Remove-Item -LiteralPath $stderr -Force -ErrorAction SilentlyContinue
+    Pop-Location
   }
 }
 
@@ -716,51 +708,28 @@ function Install-VSCodeZip {
   New-Directory (Join-Path $Destination 'data/extensions')
 }
 
-function ConvertTo-OrderedHashtable {
-  param([AllowNull()][object]$Value)
-
-  if ($null -eq $Value) { return $null }
-  if ($Value -is [string]) { return $Value }
-  if ($Value -is [System.Collections.IDictionary]) {
-    $result = [ordered]@{}
-    foreach ($key in $Value.Keys) {
-      $result[$key] = ConvertTo-OrderedHashtable $Value[$key]
-    }
-    return $result
-  }
-  if ($Value -is [System.Collections.IEnumerable] -and -not ($Value -is [string])) {
-    return @($Value | ForEach-Object { ConvertTo-OrderedHashtable $_ })
-  }
-
-  $properties = @($Value.PSObject.Properties | Where-Object { $_.MemberType -in @('NoteProperty','Property') })
-  if ($properties.Count -gt 0) {
-    $result = [ordered]@{}
-    foreach ($property in $properties) {
-      $result[$property.Name] = ConvertTo-OrderedHashtable $property.Value
-    }
-    return $result
-  }
-
-  return $Value
-}
-
+<#
+.SYNOPSIS
+既存の JSON object ファイルを読み込みます。
+.PARAMETER Path
+読み込む JSON ファイルのパスです。
+#>
 function Read-JsonObjectFile {
     param([Parameter(Mandatory)][string]$Path)
 
   if (-not (Test-Path -LiteralPath $Path)) {
-    return [ordered]@{}
+    return [pscustomobject]@{}
   }
 
   try {
     $content = Get-Content -LiteralPath $Path -Raw
     if ([string]::IsNullOrWhiteSpace($content)) {
-      return [ordered]@{}
+      return [pscustomobject]@{}
     }
 
     $json = $content | ConvertFrom-Json
-    $map = ConvertTo-OrderedHashtable $json
-    if ($map -is [System.Collections.IDictionary]) {
-      return $map
+    if ($json -is [pscustomobject]) {
+      return $json
     }
   } catch {
     Write-Log "Could not parse existing JSON; leaving it unchanged: $Path ($($_.Exception.Message))" 'WARN'
@@ -791,44 +760,26 @@ function Write-VSCodeSettings {
   }
 
   $powerShellEnvPath = ($PowerShellPathEntries -join ';').Replace('\','\\')
-  $settings = [ordered]@{}
-
-  $settings['terminal.integrated.defaultProfile.windows'] = 'PowerShell-Portable'
-
-  if (-not ($settings.Contains('terminal.integrated.profiles.windows')) -or
-      -not ($settings['terminal.integrated.profiles.windows'] -is [System.Collections.IDictionary])) {
-    $settings['terminal.integrated.profiles.windows'] = [ordered]@{}
-  }
-  $settings['terminal.integrated.profiles.windows']['PowerShell-Portable'] = [ordered]@{
-    path = 'powershell.exe'
-    args = @('-NoLogo')
-    env = [ordered]@{ PATH = "${powerShellEnvPath};`${env:PATH}" }
-  }
-
-  if (-not ($settings.Contains('terminal.integrated.env.windows')) -or
-      -not ($settings['terminal.integrated.env.windows'] -is [System.Collections.IDictionary])) {
-    $settings['terminal.integrated.env.windows'] = [ordered]@{}
-  }
-  $terminalEnv = $settings['terminal.integrated.env.windows']
-  $terminalEnv['TEMP'] = $TmpDir
-  $terminalEnv['TMP'] = $TmpDir
-  $terminalEnv['PIP_CONFIG_FILE'] = (Join-Path $ConfigDir 'pip/pip.ini')
-  $terminalEnv['PIP_CACHE_DIR'] = (Join-Path $PkgDir 'pip-cache')
-  $terminalEnv['UV_CACHE_DIR'] = (Join-Path $PkgDir 'uv-cache')
-  $terminalEnv['npm_config_cache'] = (Join-Path $PkgDir 'npm-cache')
-  $terminalEnv['npm_config_prefix'] = $NodeDir
-  foreach ($name in @('CODEX_HOME','CODEX_SQLITE_HOME')) {
-    if ($terminalEnv.Contains($name)) {
-      $terminalEnv.Remove($name)
+  $settings = [ordered]@{
+    'terminal.integrated.defaultProfile.windows' = 'PowerShell-Portable'
+    'terminal.integrated.profiles.windows' = [ordered]@{
+      'PowerShell-Portable' = [ordered]@{
+        path = 'powershell.exe'
+        args = @('-NoLogo')
+        env = [ordered]@{ PATH = "${powerShellEnvPath};`${env:PATH}" }
+      }
     }
-  }
-
-  $settings['workbench.colorTheme'] = 'Visual Studio Dark'
-  $settings['window.commandCenter'] = $false
-  foreach ($name in @('chat.disableAIFeatures','chat.titleBar.signIn.enabled','chat.titleBar.openInAgentsWindow.enabled')) {
-    if ($settings.Contains($name)) {
-      $settings.Remove($name)
+    'terminal.integrated.env.windows' = [ordered]@{
+      TEMP = $TmpDir
+      TMP = $TmpDir
+      PIP_CONFIG_FILE = (Join-Path $ConfigDir 'pip/pip.ini')
+      PIP_CACHE_DIR = (Join-Path $PkgDir 'pip-cache')
+      UV_CACHE_DIR = (Join-Path $PkgDir 'uv-cache')
+      npm_config_cache = (Join-Path $PkgDir 'npm-cache')
+      npm_config_prefix = $NodeDir
     }
+    'workbench.colorTheme' = 'Visual Studio Dark'
+    'window.commandCenter' = $false
   }
 
   $json = $settings | ConvertTo-Json -Depth 20
@@ -848,10 +799,8 @@ function Write-VSCodeExtensionRecommendations {
   $extensions = Read-JsonObjectFile $extensionsPath
   if ($null -eq $extensions) { return }
 
-  $recommendations = @()
-  if ($extensions.Contains('recommendations')) {
-    $recommendations = @($extensions['recommendations'])
-  }
+  $recommendationsProperty = $extensions.PSObject.Properties['recommendations']
+  $recommendations = if ($null -eq $recommendationsProperty) { @() } else { @($recommendationsProperty.Value) }
 
   $recommendations = @($recommendations | Where-Object { $DeprecatedVSCodeExtensionRecommendations -notcontains $_ })
   foreach ($extensionId in $VSCodeExtensions) {
@@ -859,7 +808,7 @@ function Write-VSCodeExtensionRecommendations {
       $recommendations += $extensionId
     }
   }
-  $extensions['recommendations'] = $recommendations
+  $extensions | Add-Member -NotePropertyName 'recommendations' -NotePropertyValue $recommendations -Force
 
   $json = $extensions | ConvertTo-Json -Depth 10
   Set-Content -LiteralPath $extensionsPath -Value $json -Encoding UTF8
