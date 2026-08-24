@@ -75,6 +75,8 @@ $DefaultPortableTools = @(
   [ordered]@{ name='sd'; repo='chmln/sd'; tag='v1.1.0'; assetName='sd-v1.1.0-x86_64-pc-windows-msvc.zip'; exeName='sd.exe'; versionArgs=@('--version') },
   [ordered]@{ name='choose'; repo='theryangeary/choose'; tag='v1.3.7'; assetName='choose-x86_64-pc-windows-gnu.exe'; exeName='choose.exe'; versionArgs=@('--version') },
   [ordered]@{ name='genact'; repo='svenstaro/genact'; tag='v1.5.1'; assetName='genact-1.5.1-x86_64-pc-windows-msvc.exe'; exeName='genact.exe'; versionArgs=@('--version') },
+  [ordered]@{ name='herdr'; repo='herdrdev/herdr'; tag='v0.8.2'; assetName='herdr-windows-x86_64.zip'; exeName='herdr.exe'; versionArgs=@('--version') },
+  [ordered]@{ name='hunkdiff'; repo='modem-dev/hunk'; tag='v0.19.0'; assetName='hunkdiff-windows-x64.tar.gz'; exeName='hunk.exe'; versionArgs=@('--version') },
   [ordered]@{ name='d2'; repo='d2lang/d2'; tag='v0.7.1'; assetName='d2-v0.7.1-windows-amd64.tar.gz'; exeName='bin/d2.exe'; versionArgs=@('version') }
 )
 $DefaultPipPackages = @(

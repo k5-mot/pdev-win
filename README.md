@@ -28,6 +28,8 @@
 - sd：文字列置換ツール. `sed` 代替.
 - choose：column/field selector. `cut` 代替.
 - genact：fake activity generator.
+- herdr：terminal workspace/session manager.
+- hunkdiff：code review/diff workspace tool. コマンドは `hunk`.
 - Visual Studio Code
 
 Python には `$DefaultPipPackages` の packages を追加します。Node.js には `$DefaultNpmPackages` の packages を global install します。
