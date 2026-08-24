@@ -3,9 +3,9 @@
 param(
   [string]$Root = '',
 
-  [string]$PythonVersion = '3.12.10',
+  [string]$PythonVersion = '3.12.14',
 
-  [string]$NodejsVersion = '24.16.0',
+  [string]$NodejsVersion = '24.19.0',
 
   [string]$VSCodeVersion = 'stable',
 
@@ -38,12 +38,6 @@ $ConfigDir = Join-Path $Root '.config'
 $LogDir = Join-Path $Root '.local/logs'
 $TmpDir = Join-Path $Root '.local/tmp'
 $LogFile = Join-Path $LogDir ('install-v9-sepa-{0:yyyyMMdd-HHmmss-fffffff}-{1}.log' -f (Get-Date), $PID)
-$CodexConfigTemplateDir = if ([string]::IsNullOrWhiteSpace($PSScriptRoot)) {
-  $null
-} else {
-  Join-Path $PSScriptRoot 'config/.codex'
-}
-$CodexConfigDir = Join-Path $ConfigDir 'codex'
 $VSCodeExtensions = @(
 #   'ms-vscode-remote.vscode-remote-extensionpack',
 #   'ms-vscode-remote.remote-wsl',
@@ -53,14 +47,14 @@ $VSCodeExtensions = @(
 #   'ms-vscode-remote.remote-ssh-edit',
 #   'ms-vscode.remote-repositories',
 #   'ms-vscode.remote-explorer'
-  'openai.chatgpt',
-#   'anthropic.claude-code',
   'ZooCodeOrganization.zoo-code',
-#   'continue.continue',
-#   'saoudrizwan.claude-dev',
-#   'sst-dev.opencode',
   'zhuangtongfa.Material-theme',
   'pkief.material-icon-theme'
+)
+$DeprecatedVSCodeExtensionRecommendations = @(
+  'openai.chatgpt',
+  'anthropic.claude-code',
+  'saoudrizwan.claude-dev'
 )
 $DefaultPortableTools = @(
   [ordered]@{ name='uv'; repo='astral-sh/uv'; tag='0.12.5'; assetName='uv-x86_64-pc-windows-msvc.zip'; exeName='uv.exe'; versionArgs=@('--version') },
@@ -82,6 +76,18 @@ $DefaultPortableTools = @(
   [ordered]@{ name='choose'; repo='theryangeary/choose'; tag='v1.3.7'; assetName='choose-x86_64-pc-windows-gnu.exe'; exeName='choose.exe'; versionArgs=@('--version') },
   [ordered]@{ name='genact'; repo='svenstaro/genact'; tag='v1.5.1'; assetName='genact-1.5.1-x86_64-pc-windows-msvc.exe'; exeName='genact.exe'; versionArgs=@('--version') },
   [ordered]@{ name='d2'; repo='d2lang/d2'; tag='v0.7.1'; assetName='d2-v0.7.1-windows-amd64.tar.gz'; exeName='bin/d2.exe'; versionArgs=@('version') }
+)
+$DefaultPipPackages = @(
+  [ordered]@{ name='setuptools' },
+  [ordered]@{ name='wheel' },
+  [ordered]@{ name='python-docx' },
+  [ordered]@{ name='pypdf' },
+  [ordered]@{ name='Pillow' },
+  [ordered]@{ name='graphifyy' }
+)
+$DefaultNpmPackages = @(
+  [ordered]@{ name='cowsay' },
+  [ordered]@{ name='@fission-ai/openspec@latest' }
 )
 
 <#
@@ -596,6 +602,54 @@ function Install-PortableCliTools {
 
 <#
 .SYNOPSIS
+pip package manifest に従って Python packages をインストールします。
+.PARAMETER PipCmd
+pip command wrapper のパスです。
+.PARAMETER Packages
+pip package manifest です。
+#>
+function Install-PipPackages {
+    param(
+    [Parameter(Mandatory)][string]$PipCmd,
+    [Parameter(Mandatory)][object[]]$Packages
+  )
+
+  $packageNames = @($Packages | ForEach-Object { $_.name } | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+  if ($packageNames.Count -eq 0) {
+    Write-Log 'No pip packages configured; skipping.' 'INFO' -LogOnly
+    return
+  }
+
+  Write-Log "pip packages installing: $($packageNames -join ', ')" 'STEP' -LogOnly
+  Invoke-Checked -FilePath $PipCmd -Arguments (@('install', '--no-warn-script-location', '--no-cache-dir') + $packageNames) -LogOnly
+}
+
+<#
+.SYNOPSIS
+npm package manifest に従って global npm packages をインストールします。
+.PARAMETER NpmCmd
+npm command wrapper のパスです。
+.PARAMETER Packages
+npm package manifest です。
+#>
+function Install-NpmGlobalPackages {
+    param(
+    [Parameter(Mandatory)][string]$NpmCmd,
+    [Parameter(Mandatory)][object[]]$Packages
+  )
+
+  $packageNames = @($Packages | ForEach-Object { $_.name } | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+  if ($packageNames.Count -eq 0) {
+    Write-Log 'No npm packages configured; skipping.' 'INFO' -LogOnly
+    return
+  }
+
+  Write-Log "npm packages installing globally: $($packageNames -join ', ')" 'STEP' -LogOnly
+  Invoke-Checked -FilePath $NpmCmd -Arguments (@('install', '-g') + $packageNames) -LogOnly
+}
+
+<#
+.SYNOPSIS
 VSCode の portable archive を展開して data ディレクトリを作成します。
 .PARAMETER Destination
 VSCode のインストール先ディレクトリです。
@@ -611,10 +665,98 @@ function Install-VSCodeZip {
   $versionSegment = if ($Version -in @('stable','latest')) { 'latest' } else { $Version }
   $url = "https://update.code.visualstudio.com/$versionSegment/win32-x64-archive/stable"
   $zip = Download-FileCached $url "vscode-$versionSegment-win32-x64-archive.zip"
-  Expand-ZipClean $zip $Destination
+  $dataDir = Join-Path $Destination 'data'
+  $dataBackupDir = $null
+  if (Test-Path -LiteralPath $dataDir) {
+    $dataBackupDir = Join-Path $TmpDir ('vscode-data-' + [guid]::NewGuid().ToString('N'))
+    Write-Log "Preserving existing VSCode portable data: $dataDir" 'INFO'
+    Move-Item -LiteralPath $dataDir -Destination $dataBackupDir -Force
+  }
+
+  try {
+    Expand-ZipClean $zip $Destination
+    if ($null -ne $dataBackupDir -and (Test-Path -LiteralPath $dataBackupDir)) {
+      $restoredDataDir = Join-Path $Destination 'data'
+      if (Test-Path -LiteralPath $restoredDataDir) {
+        Remove-Item -LiteralPath $restoredDataDir -Recurse -Force
+      }
+      Move-Item -LiteralPath $dataBackupDir -Destination $restoredDataDir -Force
+    }
+  } catch {
+    $installError = $_
+    if ($null -ne $dataBackupDir -and (Test-Path -LiteralPath $dataBackupDir)) {
+      try {
+        New-Directory $Destination
+        $restoredDataDir = Join-Path $Destination 'data'
+        if (Test-Path -LiteralPath $restoredDataDir) {
+          Remove-Item -LiteralPath $restoredDataDir -Recurse -Force
+        }
+        Move-Item -LiteralPath $dataBackupDir -Destination $restoredDataDir -Force
+      } catch {
+        Write-Log "Could not restore VSCode portable data from backup: $dataBackupDir ($($_.Exception.Message))" 'WARN'
+      }
+    }
+    throw $installError
+  }
+
   New-Directory (Join-Path $Destination 'data')
   New-Directory (Join-Path $Destination 'data/user-data/User')
   New-Directory (Join-Path $Destination 'data/extensions')
+}
+
+function ConvertTo-OrderedHashtable {
+  param([AllowNull()][object]$Value)
+
+  if ($null -eq $Value) { return $null }
+  if ($Value -is [string]) { return $Value }
+  if ($Value -is [System.Collections.IDictionary]) {
+    $result = [ordered]@{}
+    foreach ($key in $Value.Keys) {
+      $result[$key] = ConvertTo-OrderedHashtable $Value[$key]
+    }
+    return $result
+  }
+  if ($Value -is [System.Collections.IEnumerable] -and -not ($Value -is [string])) {
+    return @($Value | ForEach-Object { ConvertTo-OrderedHashtable $_ })
+  }
+
+  $properties = @($Value.PSObject.Properties | Where-Object { $_.MemberType -in @('NoteProperty','Property') })
+  if ($properties.Count -gt 0) {
+    $result = [ordered]@{}
+    foreach ($property in $properties) {
+      $result[$property.Name] = ConvertTo-OrderedHashtable $property.Value
+    }
+    return $result
+  }
+
+  return $Value
+}
+
+function Read-JsonObjectFile {
+    param([Parameter(Mandatory)][string]$Path)
+
+  if (-not (Test-Path -LiteralPath $Path)) {
+    return [ordered]@{}
+  }
+
+  try {
+    $content = Get-Content -LiteralPath $Path -Raw
+    if ([string]::IsNullOrWhiteSpace($content)) {
+      return [ordered]@{}
+    }
+
+    $json = $content | ConvertFrom-Json
+    $map = ConvertTo-OrderedHashtable $json
+    if ($map -is [System.Collections.IDictionary]) {
+      return $map
+    }
+  } catch {
+    Write-Log "Could not parse existing JSON; leaving it unchanged: $Path ($($_.Exception.Message))" 'WARN'
+    return $null
+  }
+
+  Write-Log "Existing JSON root is not an object; leaving it unchanged: $Path" 'WARN'
+  return $null
 }
 
 <#
@@ -632,30 +774,47 @@ function Write-VSCodeSettings {
   )
   $settingsPath = Join-Path $VSCodeDir 'data/user-data/User/settings.json'
   $powerShellEnvPath = ($PowerShellPathEntries -join ';').Replace('\','\\')
-  $settings = [ordered]@{
-    'terminal.integrated.defaultProfile.windows' = 'PowerShell-Portable'
-    'terminal.integrated.profiles.windows' = [ordered]@{
-      'PowerShell-Portable' = [ordered]@{
-        path = 'powershell.exe'
-        args = @('-NoLogo')
-        env = [ordered]@{ PATH = "${powerShellEnvPath};`${env:PATH}" }
-      }
-    }
-    'terminal.integrated.env.windows' = [ordered]@{
-      TEMP           = $TmpDir
-      TMP            = $TmpDir
-      PIP_CONFIG_FILE = (Join-Path $ConfigDir 'pip/pip.ini')
-      PIP_CACHE_DIR  = (Join-Path $PkgDir 'pip-cache')
-      UV_CACHE_DIR   = (Join-Path $PkgDir 'uv-cache')
-      npm_config_cache = (Join-Path $PkgDir 'npm-cache')
-      npm_config_prefix = $NodeDir
-    }
-    'workbench.colorTheme' = 'Visual Studio Dark'
-    'window.commandCenter' = $false
-    'chat.disableAIFeatures' = $true
-    'chat.titleBar.signIn.enabled' = $false
-    'chat.titleBar.openInAgentsWindow.enabled' = $false
+  $settings = Read-JsonObjectFile $settingsPath
+  if ($null -eq $settings) { return }
+
+  $settings['terminal.integrated.defaultProfile.windows'] = 'PowerShell-Portable'
+
+  if (-not ($settings.Contains('terminal.integrated.profiles.windows')) -or
+      -not ($settings['terminal.integrated.profiles.windows'] -is [System.Collections.IDictionary])) {
+    $settings['terminal.integrated.profiles.windows'] = [ordered]@{}
   }
+  $settings['terminal.integrated.profiles.windows']['PowerShell-Portable'] = [ordered]@{
+    path = 'powershell.exe'
+    args = @('-NoLogo')
+    env = [ordered]@{ PATH = "${powerShellEnvPath};`${env:PATH}" }
+  }
+
+  if (-not ($settings.Contains('terminal.integrated.env.windows')) -or
+      -not ($settings['terminal.integrated.env.windows'] -is [System.Collections.IDictionary])) {
+    $settings['terminal.integrated.env.windows'] = [ordered]@{}
+  }
+  $terminalEnv = $settings['terminal.integrated.env.windows']
+  $terminalEnv['TEMP'] = $TmpDir
+  $terminalEnv['TMP'] = $TmpDir
+  $terminalEnv['PIP_CONFIG_FILE'] = (Join-Path $ConfigDir 'pip/pip.ini')
+  $terminalEnv['PIP_CACHE_DIR'] = (Join-Path $PkgDir 'pip-cache')
+  $terminalEnv['UV_CACHE_DIR'] = (Join-Path $PkgDir 'uv-cache')
+  $terminalEnv['npm_config_cache'] = (Join-Path $PkgDir 'npm-cache')
+  $terminalEnv['npm_config_prefix'] = $NodeDir
+  foreach ($name in @('CODEX_HOME','CODEX_SQLITE_HOME')) {
+    if ($terminalEnv.Contains($name)) {
+      $terminalEnv.Remove($name)
+    }
+  }
+
+  $settings['workbench.colorTheme'] = 'Visual Studio Dark'
+  $settings['window.commandCenter'] = $false
+  foreach ($name in @('chat.disableAIFeatures','chat.titleBar.signIn.enabled','chat.titleBar.openInAgentsWindow.enabled')) {
+    if ($settings.Contains($name)) {
+      $settings.Remove($name)
+    }
+  }
+
   $json = $settings | ConvertTo-Json -Depth 20
   Set-Content -LiteralPath $settingsPath -Value $json -Encoding UTF8
 }
@@ -670,25 +829,24 @@ function Write-VSCodeExtensionRecommendations {
     param([Parameter(Mandatory)][string]$VSCodeDir)
 
   $extensionsPath = Join-Path $VSCodeDir 'data/user-data/User/extensions.json'
-  $extensions = [ordered]@{
-    recommendations = $VSCodeExtensions
+  $extensions = Read-JsonObjectFile $extensionsPath
+  if ($null -eq $extensions) { return }
+
+  $recommendations = @()
+  if ($extensions.Contains('recommendations')) {
+    $recommendations = @($extensions['recommendations'])
   }
+
+  $recommendations = @($recommendations | Where-Object { $DeprecatedVSCodeExtensionRecommendations -notcontains $_ })
+  foreach ($extensionId in $VSCodeExtensions) {
+    if ($recommendations -notcontains $extensionId) {
+      $recommendations += $extensionId
+    }
+  }
+  $extensions['recommendations'] = $recommendations
+
   $json = $extensions | ConvertTo-Json -Depth 10
   Set-Content -LiteralPath $extensionsPath -Value $json -Encoding UTF8
-}
-
-<#
-.SYNOPSIS
-Codex の user-level config template を portable CODEX_HOME へコピーします。
-#>
-function Copy-CodexConfigTemplate {
-  if ($null -eq $CodexConfigTemplateDir -or (-not (Test-Path -LiteralPath $CodexConfigTemplateDir))) {
-    Write-Log 'Codex config template was not found; skipping portable CODEX_HOME config.' 'WARN'
-    return
-  }
-
-  New-Directory $CodexConfigDir
-  Copy-Item -Path (Join-Path $CodexConfigTemplateDir '*') -Destination $CodexConfigDir -Recurse -Force
 }
 
 <#
@@ -775,8 +933,6 @@ set "npm_config_prefix=%ROOT%\.local\opt\nodejs"
 set "CODE=%ROOT%\.local\opt\vscode\Code.exe"
 set "VSCODE_USER_DATA=%ROOT%\.local\opt\vscode\data\user-data"
 set "VSCODE_EXTENSIONS=%ROOT%\.local\opt\vscode\data\extensions"
-set "CODEX_HOME=%ROOT%\.config\codex"
-set "CODEX_SQLITE_HOME=%ROOT%\.cache\codex"
 
 start "" /min "%CODE%" ^
     --user-data-dir "%VSCODE_USER_DATA%" ^
@@ -801,8 +957,6 @@ set "PIP_CACHE_DIR=%ROOT%\.local\pkg\pip-cache"
 set "UV_CACHE_DIR=%ROOT%\.local\pkg\uv-cache"
 set "npm_config_cache=%ROOT%\.local\pkg\npm-cache"
 set "npm_config_prefix=%ROOT%\.local\opt\nodejs"
-set "CODEX_HOME=%ROOT%\.config\codex"
-set "CODEX_SQLITE_HOME=%ROOT%\.cache\codex"
 powershell.exe -NoLogo
 popd
 endlocal
@@ -907,15 +1061,11 @@ try {
 
   Write-VSCodeSettings -VSCodeDir $VSCodeDir -PowerShellPathEntries $PowerShellPathEntries
   Write-VSCodeExtensionRecommendations -VSCodeDir $VSCodeDir
-  Copy-CodexConfigTemplate
   Install-VSCodeExtensions -VSCodeDir $VSCodeDir
   Write-Launchers -VSCodeDir $VSCodeDir -PowerShellPathEntries $PowerShellPathEntries
 
-  Write-Log "pip packages installing..." 'STEP' -LogOnly
-  Invoke-Checked -FilePath $PipCmd -Arguments @('install', '--no-warn-script-location', 'setuptools', 'wheel') -LogOnly
-  Invoke-Checked -FilePath $PipCmd -Arguments @('install', '--no-cache-dir', 'python-docx', 'pypdf', 'Pillow') -LogOnly
-  Write-Log "npm packages installing..." 'STEP' -LogOnly
-  Invoke-Checked -FilePath $NpmCmd -Arguments @('install', '-g', 'npm', 'cowsay') -LogOnly
+  Install-PipPackages -PipCmd $PipCmd -Packages $DefaultPipPackages
+  Install-NpmGlobalPackages -NpmCmd $NpmCmd -Packages $DefaultNpmPackages
 
   Test-CommandFile 'python' $PythonExe @('--version')
   Test-CommandFile 'pip' $PipCmd @('--version')

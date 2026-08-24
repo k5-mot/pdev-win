@@ -34,11 +34,11 @@ The repository SHALL validate the portable bootstrap on Windows PowerShell in CI
 
 ### Requirement: Workflow trigger scope
 
-The validation workflow SHALL run when bootstrap scripts, configuration templates, or the workflow itself change.
+The validation workflow SHALL run when bootstrap scripts or the workflow itself change.
 
 #### Scenario: Bootstrap-related file changes
 
-- **WHEN** a push or pull request changes `setup.ps1`, `setup_mise.ps1`, `setup_cygwin.ps1`, `config/**`, or `.github/workflows/validate-portable-dev.yml`
+- **WHEN** a push or pull request changes `setup.ps1`, `setup_mise.ps1`, `setup_cygwin.ps1`, or `.github/workflows/validate-portable-dev.yml`
 - **THEN** the validation workflow is eligible to run
 
 ### Requirement: Pinned GitHub release version validation

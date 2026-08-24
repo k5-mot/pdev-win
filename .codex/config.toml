@@ -1,9 +1,0 @@
-[mcp_servers.docling]
-command = "uvx"
-args = ["--no-env-file", "--from=docling-mcp", "docling-mcp-server", "--transport", "stdio"]
-
-[mcp_servers.docling.env]
-DOCLING_SERVICE_URL = "http://docling:50000"
-DOCLING_SERVICE_API_KEY = "sk-docling-serve-api-key"
-DOCLING_CONVERSION_MODE = "remote"
-DOCLING_FALLBACK_TO_LOCAL = "false"

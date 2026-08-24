@@ -1,7 +1,7 @@
 # portable-layout Specification
 
 ## Purpose
-Define the portable root layout, directory ownership rules, command binary placement, cache/log/temp locations, Codex config placement, and built-in portable tool manifest behavior.
+Define the portable root layout, directory ownership rules, command binary placement, cache/log/temp locations, and built-in portable tool manifest behavior.
 ## Requirements
 ### Requirement: Portable root layout
 
@@ -10,7 +10,7 @@ The portable environment SHALL use a predictable root layout with `.local`, `.co
 #### Scenario: Standard layout is created
 
 - **WHEN** setup creates a portable root
-- **THEN** `.local/opt`, `.local/pkg`, `.local/logs`, `.local/tmp`, `.config/pip`, and `.config/codex` are used for installed state
+- **THEN** `.local/opt`, `.local/pkg`, `.local/logs`, `.local/tmp`, and `.config/pip` are used for installed state
 - **AND** standard setup uses `.local/bin` for command binaries
 - **AND** mise setup uses `.local/share/mise/shims` for command shims
 - **AND** `VSCode.cmd` and `PowerShell.cmd` are placed at the root
@@ -73,16 +73,6 @@ For mise setup, `.local/share/mise/shims` SHALL be the primary command shim dire
 - **WHEN** setup runs external tools or extracts archives
 - **THEN** logs are written under `.local/logs`
 - **AND** temporary files are created under `.local/tmp`
-
-### Requirement: Portable Codex config
-
-`.config/codex` SHALL hold portable Codex user-level configuration copied from `config/.codex` when that template exists next to `setup.ps1`.
-
-#### Scenario: Codex template exists
-
-- **WHEN** setup sees `config/.codex`
-- **THEN** it copies that content to `$Root\.config\codex`
-- **AND** model provider credentials are handled by that config rather than by launcher scripts
 
 ### Requirement: Built-in portable tools manifest
 

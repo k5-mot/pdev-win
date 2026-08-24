@@ -1,7 +1,7 @@
 # vscode-portable Specification
 
 ## Purpose
-Define VS Code portable installation, data directories, generated settings, extensions, terminal profiles, and AI-related setting requirements.
+Define VS Code portable installation, data directories, generated settings, extensions, and terminal profile requirements.
 
 ## Requirements
 ### Requirement: VS Code portable placement
@@ -22,6 +22,15 @@ VS Code SHALL run in portable mode with user data and extensions under the porta
 - **WHEN** setup configures VS Code
 - **THEN** user data is stored under `$Root\.local\opt\vscode\data\user-data`
 - **AND** extensions are stored under `$Root\.local\opt\vscode\data\extensions`
+
+### Requirement: VS Code portable data preservation
+
+The standard bootstrap SHALL preserve existing VS Code portable user data and extensions when reinstalling VS Code.
+
+#### Scenario: VS Code is reinstalled
+
+- **WHEN** setup installs VS Code and `$Root\.local\opt\vscode\data` already exists
+- **THEN** existing user data and extensions remain under `$Root\.local\opt\vscode\data`
 
 ### Requirement: VS Code settings files
 
@@ -50,17 +59,16 @@ The standard setup SHALL NOT create a Cygwin terminal profile; `setup_cygwin.ps1
 - **WHEN** `setup_cygwin.ps1` runs and finds existing VS Code portable settings
 - **THEN** it adds a `Cygwin` profile to `terminal.integrated.profiles.windows`
 
-### Requirement: VS Code UI and AI settings
+### Requirement: VS Code UI settings
 
-Generated VS Code settings SHALL set the theme and disable selected built-in AI sign-in features.
+Generated VS Code settings SHALL set the theme and command center preference without deleting unrelated user settings.
 
 #### Scenario: Settings are inspected
 
 - **WHEN** generated VS Code settings are read
 - **THEN** `workbench.colorTheme` is `Visual Studio Dark`
 - **AND** `window.commandCenter` is disabled
-- **AND** `chat.titleBar.signIn.enabled` is disabled
-- **AND** `chat.disableAIFeatures` is enabled
+- **AND** previously generated chat-related settings are removed when present
 
 ### Requirement: VS Code extension set
 
@@ -69,4 +77,5 @@ The bootstrap SHALL recommend and install the configured VS Code extensions into
 #### Scenario: Extensions are installed
 
 - **WHEN** setup installs VS Code extensions
-- **THEN** `ZooCodeOrganization.zoo-code`, `zhuangtongfa.Material-theme`, `openai.chatgpt`, and `pkief.material-icon-theme` are installed or attempted in the portable extensions directory
+- **THEN** `ZooCodeOrganization.zoo-code`, `zhuangtongfa.Material-theme`, and `pkief.material-icon-theme` are installed or attempted in the portable extensions directory
+- **AND** deprecated OpenAI ChatGPT and Claude extension recommendations are removed when present

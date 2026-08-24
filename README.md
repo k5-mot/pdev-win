@@ -30,7 +30,7 @@
 - genact：fake activity generator.
 - Visual Studio Code
 
-Python には `setuptools`、`wheel`、`python-docx`、`pypdf`、`Pillow` も追加します。Node.js には npm global package として `npm` と `cowsay` をインストールします。
+Python には `$DefaultPipPackages` の packages を追加します。Node.js には `$DefaultNpmPackages` の packages を global install します。
 
 ## ⚡ One-Liner
 

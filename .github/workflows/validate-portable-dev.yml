@@ -6,14 +6,12 @@ on:
       - "setup.ps1"
       - "setup_mise.ps1"
       - "setup_cygwin.ps1"
-      - "config/**"
       - ".github/workflows/validate-portable-dev.yml"
   pull_request:
     paths:
       - "setup.ps1"
       - "setup_mise.ps1"
       - "setup_cygwin.ps1"
-      - "config/**"
       - ".github/workflows/validate-portable-dev.yml"
   workflow_dispatch:
 
@@ -43,7 +41,6 @@ jobs:
           Copy-Item -LiteralPath '.\setup_mise.ps1' -Destination $target -Force
           Copy-Item -LiteralPath '.\setup_cygwin.ps1' -Destination $target -Force
           Copy-Item -LiteralPath '.\README.md' -Destination $target -Force
-          Copy-Item -LiteralPath '.\config' -Destination $target -Recurse -Force
           Copy-Item -LiteralPath '.\.github' -Destination $target -Recurse -Force
 
           "PDEV_WORKSPACE=$target" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
@@ -103,7 +100,6 @@ jobs:
             '.local\opt\vscode\data\extensions',
             '.local\opt\cygwin\bin\bash.exe',
             '.config\pip\pip.ini',
-            '.config\codex\config.toml',
             '.local\pkg',
             '.local\tmp',
             '.local\logs',

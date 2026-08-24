@@ -56,7 +56,7 @@ The standard bootstrap SHALL perform the required setup sequence before reportin
 #### Scenario: Standard setup runs
 
 - **WHEN** `setup.ps1` executes
-- **THEN** it enables TLS 1.2 when supported, validates root directories, creates required directories, downloads requested core tool versions and pinned portable CLI tools, reuses cache unless `Force` is set, installs core tool bodies under `.local/opt` and portable CLI executables under `.local/bin`, configures PATH and cache environment variables, writes VS Code configuration, copies Codex config templates when present, installs VS Code extensions, writes launchers, installs additional pip and npm packages, and verifies command availability
+- **THEN** it enables TLS 1.2 when supported, validates root directories, creates required directories, downloads requested core tool versions and pinned portable CLI tools, reuses cache unless `Force` is set, installs core tool bodies under `.local/opt` and portable CLI executables under `.local/bin`, configures PATH and cache environment variables, writes VS Code configuration, installs VS Code extensions, writes launchers, installs additional pip and npm packages, and verifies command availability
 
 ### Requirement: Cached download behavior
 

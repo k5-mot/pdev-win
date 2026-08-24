@@ -53,12 +53,12 @@ The bootstrap SHALL generate portable pip configuration and cache settings.
 
 ### Requirement: Additional Python packages
 
-The bootstrap SHALL install additional Python packages required by this repository.
+The bootstrap SHALL install additional Python packages from its script-defined package manifest.
 
 #### Scenario: Python packages are installed
 
 - **WHEN** setup completes
-- **THEN** `setuptools`, `wheel`, `python-docx`, `pypdf`, and `Pillow` are installed
+- **THEN** every package listed in `$DefaultPipPackages` is installed into the portable Python environment
 
 ### Requirement: Npm portable cache and prefix
 
@@ -77,9 +77,9 @@ The bootstrap SHALL direct npm cache and prefix under the portable root.
 
 ### Requirement: Additional npm packages
 
-The bootstrap SHALL install `npm` and `cowsay` as global npm packages in the portable environment.
+The bootstrap SHALL install npm packages from its script-defined package manifest as global npm packages in the portable environment.
 
 #### Scenario: Npm packages are installed
 
 - **WHEN** setup completes npm package installation
-- **THEN** `npm` and `cowsay` are available through the portable Node.js environment
+- **THEN** every package listed in `$DefaultNpmPackages` is installed globally through the portable Node.js environment
