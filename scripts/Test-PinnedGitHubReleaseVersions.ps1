@@ -98,16 +98,6 @@ function Get-PinnedReleases {
 
   $pins = New-Object 'System.Collections.Generic.List[object]'
 
-  $setupUv = Get-SingleQuotedAssignment -Text $SetupText -Name 'UvVersion'
-  Add-PinnedRelease $pins 'setup.ps1' 'uv' 'astral-sh/uv' $setupUv.TrimStart('v')
-
-  $setupJq = Get-SingleQuotedAssignment -Text $SetupText -Name 'JqVersion'
-  $setupJqTag = if ($setupJq.StartsWith('jq-')) { $setupJq } else { "jq-$setupJq" }
-  Add-PinnedRelease $pins 'setup.ps1' 'jq' 'jqlang/jq' $setupJqTag
-
-  $setupPandoc = Get-SingleQuotedAssignment -Text $SetupText -Name 'PandocVersion'
-  Add-PinnedRelease $pins 'setup.ps1' 'pandoc' 'jgm/pandoc' $setupPandoc
-
   foreach ($tool in (Get-SetupPortableTools -Text $SetupText)) {
     Add-PinnedRelease $pins 'setup.ps1' $tool.name $tool.repo $tool.tag
   }

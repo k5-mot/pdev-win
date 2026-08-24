@@ -7,14 +7,6 @@ param(
 
   [string]$NodejsVersion = '24.16.0',
 
-  [string]$UvVersion = '0.11.28',
-
-  [string]$JqVersion = '1.8.2',
-
-  [string]$PandocVersion = '3.10',
-
-  [string]$D2Version = '0.7.1',
-
   [string]$VSCodeVersion = 'stable',
 
   [switch]$Force
@@ -71,6 +63,9 @@ $VSCodeExtensions = @(
   'pkief.material-icon-theme'
 )
 $DefaultPortableTools = @(
+  [ordered]@{ name='uv'; repo='astral-sh/uv'; tag='0.12.5'; assetName='uv-x86_64-pc-windows-msvc.zip'; exeName='uv.exe'; shimName='uv.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='jq'; repo='jqlang/jq'; tag='jq-1.8.2'; assetName='jq-windows-amd64.exe'; exeName='jq.exe'; shimName='jq.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='pandoc'; repo='jgm/pandoc'; tag='3.10.2'; assetName='pandoc-3.10.2-windows-x86_64.zip'; exeName='pandoc.exe'; shimName='pandoc.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='crane'; repo='google/go-containerregistry'; tag='v0.21.7'; assetName='go-containerregistry_Windows_x86_64.tar.gz'; exeName='crane.exe'; shimName='crane.cmd'; versionArgs=@('version') },
   [ordered]@{ name='bat'; repo='sharkdp/bat'; tag='v0.26.1'; assetName='bat-v0.26.1-x86_64-pc-windows-msvc.zip'; exeName='bat.exe'; shimName='bat.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='bottom'; repo='ClementTsang/bottom'; tag='0.14.4'; assetName='bottom_x86_64-pc-windows-msvc.zip'; exeName='btm.exe'; shimName='btm.cmd'; versionArgs=@('--version') },
@@ -86,7 +81,7 @@ $DefaultPortableTools = @(
   [ordered]@{ name='sd'; repo='chmln/sd'; tag='v1.1.0'; assetName='sd-v1.1.0-x86_64-pc-windows-msvc.zip'; exeName='sd.exe'; shimName='sd.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='choose'; repo='theryangeary/choose'; tag='v1.3.7'; assetName='choose-x86_64-pc-windows-gnu.exe'; exeName='choose.exe'; shimName='choose.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='genact'; repo='svenstaro/genact'; tag='v1.5.1'; assetName='genact-1.5.1-x86_64-pc-windows-msvc.exe'; exeName='genact.exe'; shimName='genact.cmd'; versionArgs=@('--version') },
-  [ordered]@{ name='d2'; repo='terrastruct/d2'; tag=("v$($D2Version.TrimStart('v'))"); assetName=("d2-v$($D2Version.TrimStart('v'))-windows-amd64.tar.gz"); exeName='bin/d2.exe'; shimName='d2.cmd'; versionArgs=@('version') }
+  [ordered]@{ name='d2'; repo='d2lang/d2'; tag='v0.7.1'; assetName='d2-v0.7.1-windows-amd64.tar.gz'; exeName='bin/d2.exe'; shimName='d2.cmd'; versionArgs=@('version') }
 )
 
 <#
@@ -486,69 +481,6 @@ function Install-NodeZip {
 
 <#
 .SYNOPSIS
-uv の Windows zip を展開します。
-.PARAMETER Destination
-uv のインストール先ディレクトリです。
-.PARAMETER Version
-インストールする uv のバージョンです。
-#>
-function Install-UvZip {
-    param(
-    [Parameter(Mandatory)][string]$Destination,
-    [Parameter(Mandatory)][string]$Version
-  )
-  Write-Log "Installing uv $Version to: $Destination" 'STEP'
-  if ($Version -in @('latest','stable')) { throw 'UvVersion must be a fixed version, not latest or stable.' }
-  $versionTag = $Version.TrimStart('v')
-  $url = "https://releases.astral.sh/github/uv/releases/download/$versionTag/uv-x86_64-pc-windows-msvc.zip"
-  $zip = Download-FileCached $url "uv-$versionTag-x86_64-pc-windows-msvc.zip"
-  Expand-ZipClean $zip $Destination
-}
-
-<#
-.SYNOPSIS
-jq の Windows 実行ファイルを配置します。
-.PARAMETER Destination
-jq のインストール先ディレクトリです。
-.PARAMETER Version
-インストールする jq のバージョンです。
-#>
-function Install-JqExe {
-    param(
-    [Parameter(Mandatory)][string]$Destination,
-    [Parameter(Mandatory)][string]$Version
-  )
-  Write-Log "Installing jq $Version to: $Destination" 'STEP'
-  New-Directory $Destination
-  if ($Version -in @('latest','stable')) { throw 'JqVersion must be a fixed version, not latest or stable.' }
-  $tag = if ($Version.StartsWith('jq-')) { $Version } else { "jq-$Version" }
-  $versionLabel = $tag.Substring(3)
-  $exe = Download-FileCached "https://github.com/jqlang/jq/releases/download/$tag/jq-windows-amd64.exe" "jq-$versionLabel-windows-amd64.exe"
-  Copy-Item -LiteralPath $exe -Destination (Join-Path $Destination 'jq.exe') -Force
-}
-
-<#
-.SYNOPSIS
-pandoc の Windows zip を展開します。
-.PARAMETER Destination
-pandoc のインストール先ディレクトリです。
-.PARAMETER Version
-インストールする pandoc のバージョンです。
-#>
-function Install-PandocZip {
-    param(
-    [Parameter(Mandatory)][string]$Destination,
-    [Parameter(Mandatory)][string]$Version
-  )
-  Write-Log "Installing pandoc $Version to: $Destination" 'STEP'
-  if ($Version -in @('latest','stable')) { throw 'PandocVersion must be a fixed version, not latest or stable.' }
-  $url = "https://github.com/jgm/pandoc/releases/download/$Version/pandoc-$Version-windows-x86_64.zip"
-  $zip = Download-FileCached $url "pandoc-$Version-windows-x86_64.zip"
-  Expand-ZipClean $zip $Destination
-}
-
-<#
-.SYNOPSIS
 GitHub Releases の portable asset をダウンロードして配置します。
 .PARAMETER Name
 ツール名です。
@@ -575,6 +507,7 @@ function Install-GitHubPortableTool {
 
   Write-Log "Installing $Name from GitHub Releases to: $Destination" 'STEP'
   Write-Log "$Name release asset: $Tag / $AssetName" 'INFO'
+  if ($Tag -in @('latest','stable')) { throw "$Name must use a fixed release tag, not '$Tag'." }
   $url = "https://github.com/$Repo/releases/download/$Tag/$AssetName"
   $cacheName = "$Name-$Tag-$AssetName"
   $download = Download-FileCached $url $cacheName
@@ -800,12 +733,7 @@ portable CLI tool manifest です。
 function Write-PortableBinShims {
     param([Parameter(Mandatory)][object[]]$Tools)
 
-  $shims = @(
-    @{ Name='uv.cmd'; Target='.local/opt/uv/uv.exe' },
-    @{ Name='jq.cmd'; Target='.local/opt/jq/jq.exe' },
-    @{ Name='pandoc.cmd'; Target='.local/opt/pandoc/pandoc.exe' }
-  )
-
+  $shims = @()
   foreach ($tool in $Tools) {
     $shims += @{
       Name = $tool.shimName
@@ -954,9 +882,6 @@ try {
 
   $PythonDir = Join-Path $OptDir 'python'
   $NodeDir   = Join-Path $OptDir 'nodejs'
-  $UvDir     = Join-Path $OptDir 'uv'
-  $JqDir     = Join-Path $OptDir 'jq'
-  $PandocDir = Join-Path $OptDir 'pandoc'
   $VSCodeDir = Join-Path $OptDir 'vscode'
   $PortableTools = @($DefaultPortableTools)
   $PortableToolDirs = @{}
@@ -964,7 +889,7 @@ try {
     $PortableToolDirs[$tool.name] = Join-Path $OptDir $tool.name
   }
 
-  foreach ($p in @($PythonDir,$NodeDir,$UvDir,$JqDir,$PandocDir,$VSCodeDir,$BinDir) + $PortableToolDirs.Values) { Assert-UnderDesktop $p }
+  foreach ($p in @($PythonDir,$NodeDir,$VSCodeDir,$BinDir) + $PortableToolDirs.Values) { Assert-UnderDesktop $p }
 
   Install-PythonEmbedded -Destination $PythonDir -Version $PythonVersion
   $PythonExe = Join-Path $PythonDir 'python.exe'
@@ -978,17 +903,11 @@ try {
   if (-not (Test-Path -LiteralPath $NpmCmd)) {
     throw "npm launcher was not created: $NpmCmd"
   }
-  Install-UvZip -Destination $UvDir -Version $UvVersion
-  Install-JqExe -Destination $JqDir -Version $JqVersion
-  Install-PandocZip -Destination $PandocDir -Version $PandocVersion
   Install-PortableCliTools -Tools $PortableTools -Destinations $PortableToolDirs
   Install-VSCodeZip -Destination $VSCodeDir -Version $VSCodeVersion
   Write-PortableBinShims -Tools $PortableTools
 
   $NodeExe = Join-Path $NodeDir 'node.exe'
-  $UvCmd = Join-Path $BinDir 'uv.cmd'
-  $JqCmd = Join-Path $BinDir 'jq.cmd'
-  $PandocCmd = Join-Path $BinDir 'pandoc.cmd'
   $CodeCmd = Join-Path $VSCodeDir 'bin/code.cmd'
 
   $PowerShellPathEntries = @(
@@ -1024,9 +943,6 @@ try {
   Test-CommandFile 'pip' $PipCmd @('--version')
   Test-CommandFile 'node' $NodeExe @('--version')
   Test-CommandFile 'npm' $NpmCmd @('--version')
-  Test-CommandFile 'uv' $UvCmd @('--version')
-  Test-CommandFile 'jq' $JqCmd @('--version')
-  Test-CommandFile 'pandoc' $PandocCmd @('--version')
   foreach ($tool in $PortableTools) {
     $toolCmd = Join-Path $BinDir $tool.shimName
     Test-CommandFile $tool.name $toolCmd @($tool.versionArgs)

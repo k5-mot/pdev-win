@@ -1,31 +1,32 @@
 # bootstrap-toolchain Specification
 
 ## Purpose
-Define the standard `setup.ps1` bootstrap contract: accepted arguments, default versions, download/cache behavior, portable CLI installation, shims, and portable-path verification.
+Define the standard `setup.ps1` bootstrap contract: accepted arguments, pinned versions, download/cache behavior, portable CLI installation, shims, and portable-path verification.
 ## Requirements
 ### Requirement: Standard setup arguments
 
-`setup.ps1` SHALL expose `Root`, tool version arguments, and `Force`, and SHALL NOT expose `PipVersion` or `SkipVSCodeLaunch`.
+`setup.ps1` SHALL expose `Root`, core tool version arguments, `VSCodeVersion`, and `Force`, and SHALL NOT expose `PipVersion`, `SkipVSCodeLaunch`, or portable CLI tool version arguments.
 
 #### Scenario: User customizes setup
 
 - **WHEN** a user runs `setup.ps1`
-- **THEN** they can set `Root`, `PythonVersion`, `NodeVersion`, `UvVersion`, `JqVersion`, `PandocVersion`, `VSCodeVersion`, and `Force`
+- **THEN** they can set `Root`, `PythonVersion`, `NodejsVersion`, `VSCodeVersion`, and `Force`
 - **AND** `Root` still resolves under Desktop
 
-### Requirement: Version defaults
+### Requirement: Version pins
 
-The standard bootstrap SHALL maintain explicit defaults for versioned tools.
+The standard bootstrap SHALL maintain explicit defaults for core versioned tools and fixed release pins for portable CLI tools.
 
-#### Scenario: User omits version arguments
+#### Scenario: User omits arguments
 
 - **WHEN** `setup.ps1` runs with defaults
 - **THEN** Python defaults to `3.12.10`
 - **AND** Node.js defaults to `24.16.0`
-- **AND** uv defaults to `0.11.26`
-- **AND** jq defaults to `1.8.2`
-- **AND** pandoc defaults to `3.10`
 - **AND** VS Code defaults to `stable`
+- **AND** uv is pinned to `0.12.5`
+- **AND** jq is pinned to `jq-1.8.2`
+- **AND** pandoc is pinned to `3.10.2`
+- **AND** d2 is pinned to `v0.7.1`
 
 ### Requirement: Mise setup variant
 
@@ -41,11 +42,11 @@ The standard bootstrap SHALL maintain explicit defaults for versioned tools.
 
 ### Requirement: Version tag normalization
 
-The bootstrap SHALL accept common version prefix variants for Node.js, uv, and jq.
+The bootstrap SHALL accept common version prefix variants for Node.js.
 
 #### Scenario: User supplies prefixed versions
 
-- **WHEN** a user supplies `v` prefixes for Node.js or uv or a `jq-` prefix for jq
+- **WHEN** a user supplies a `v` prefix for Node.js
 - **THEN** setup normalizes the value before resolving downloads
 
 ### Requirement: Bootstrap sequence
@@ -55,7 +56,7 @@ The standard bootstrap SHALL perform the required setup sequence before reportin
 #### Scenario: Standard setup runs
 
 - **WHEN** `setup.ps1` executes
-- **THEN** it enables TLS 1.2 when supported, validates root directories, creates required directories, downloads requested tool versions, reuses cache unless `Force` is set, installs tools under `.local/opt`, configures PATH and cache environment variables, writes VS Code configuration, copies Codex config templates when present, installs VS Code extensions, writes launchers, installs additional pip and npm packages, and verifies command availability
+- **THEN** it enables TLS 1.2 when supported, validates root directories, creates required directories, downloads requested core tool versions and pinned portable CLI tools, reuses cache unless `Force` is set, installs tools under `.local/opt`, configures PATH and cache environment variables, writes VS Code configuration, copies Codex config templates when present, installs VS Code extensions, writes launchers, installs additional pip and npm packages, and verifies command availability
 
 ### Requirement: Cached download behavior
 
