@@ -23,10 +23,10 @@ The standard bootstrap SHALL maintain explicit defaults for core versioned tools
 - **THEN** Python defaults to `3.13.15`
 - **AND** Node.js defaults to `24.19.0`
 - **AND** VS Code defaults to `stable`
-- **AND** uv is pinned to `0.12.5`
+- **AND** uv is pinned to `0.12.9`
 - **AND** jq is pinned to `jq-1.8.2`
-- **AND** pandoc is pinned to `3.10.2`
-- **AND** d2 is pinned to `v0.7.1`
+- **AND** pandoc is pinned to `3.11`
+- **AND** d2 is pinned to `v0.8.2`
 
 ### Requirement: Mise setup variant
 

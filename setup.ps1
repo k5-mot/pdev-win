@@ -70,15 +70,15 @@ $DeprecatedVSCodeExtensionRecommendations = @(
 $PipWheelUrl = 'https://files.pythonhosted.org/packages/f3/6e/1736e5b4ae2b778ef2f81c47d797de9f891d4d8acb047a24ca37a60294dd/pip-26.2.1-py3-none-any.whl'
 $PipWheelFileName = 'pip-26.2.1-py3-none-any.whl'
 $DefaultPortableTools = @(
-  [ordered]@{ name='uv'; repo='astral-sh/uv'; tag='0.12.5'; assetName='uv-x86_64-pc-windows-msvc.zip'; exeName='uv.exe'; shimName='uv.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='uv'; repo='astral-sh/uv'; tag='0.12.9'; assetName='uv-x86_64-pc-windows-msvc.zip'; exeName='uv.exe'; shimName='uv.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='jq'; repo='jqlang/jq'; tag='jq-1.8.2'; assetName='jq-windows-amd64.exe'; exeName='jq.exe'; shimName='jq.cmd'; versionArgs=@('--version') },
-  [ordered]@{ name='pandoc'; repo='jgm/pandoc'; tag='3.10.2'; assetName='pandoc-3.10.2-windows-x86_64.zip'; exeName='pandoc.exe'; shimName='pandoc.cmd'; versionArgs=@('--version') },
-  [ordered]@{ name='crane'; repo='google/go-containerregistry'; tag='v0.21.9'; assetName='go-containerregistry_Windows_x86_64.tar.gz'; exeName='crane.exe'; shimName='crane.cmd'; versionArgs=@('version') },
+  [ordered]@{ name='pandoc'; repo='jgm/pandoc'; tag='3.11'; assetName='pandoc-3.11-windows-x86_64.zip'; exeName='pandoc.exe'; shimName='pandoc.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='crane'; repo='google/go-containerregistry'; tag='v0.22.0'; assetName='go-containerregistry_Windows_x86_64.tar.gz'; exeName='crane.exe'; shimName='crane.cmd'; versionArgs=@('version') },
   [ordered]@{ name='bat'; repo='sharkdp/bat'; tag='v0.26.1'; assetName='bat-v0.26.1-x86_64-pc-windows-msvc.zip'; exeName='bat.exe'; shimName='bat.cmd'; versionArgs=@('--version') },
-  [ordered]@{ name='bottom'; repo='ClementTsang/bottom'; tag='0.14.8'; assetName='bottom_x86_64-pc-windows-msvc.zip'; exeName='btm.exe'; shimName='btm.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='bottom'; repo='ClementTsang/bottom'; tag='0.14.9'; assetName='bottom_x86_64-pc-windows-msvc.zip'; exeName='btm.exe'; shimName='btm.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='delta'; repo='dandavison/delta'; tag='0.19.2'; assetName='delta-0.19.2-x86_64-pc-windows-msvc.zip'; exeName='delta.exe'; shimName='delta.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='dust'; repo='bootandy/dust'; tag='v1.2.5'; assetName='dust-v1.2.5-x86_64-pc-windows-msvc.zip'; exeName='dust.exe'; shimName='dust.cmd'; versionArgs=@('--version') },
-  [ordered]@{ name='fd'; repo='sharkdp/fd'; tag='v10.4.2'; assetName='fd-v10.4.2-x86_64-pc-windows-msvc.zip'; exeName='fd.exe'; shimName='fd.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='fd'; repo='sharkdp/fd'; tag='v10.5.0'; assetName='fd-v10.5.0-x86_64-pc-windows-msvc.zip'; exeName='fd.exe'; shimName='fd.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='hyperfine'; repo='sharkdp/hyperfine'; tag='v1.20.0'; assetName='hyperfine-v1.20.0-x86_64-pc-windows-msvc.zip'; exeName='hyperfine.exe'; shimName='hyperfine.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='ripgrep'; repo='BurntSushi/ripgrep'; tag='15.2.0'; assetName='ripgrep-15.2.0-x86_64-pc-windows-msvc.zip'; exeName='rg.exe'; shimName='rg.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='zoxide'; repo='ajeetdsouza/zoxide'; tag='v0.10.0'; assetName='zoxide-0.10.0-x86_64-pc-windows-msvc.zip'; exeName='zoxide.exe'; shimName='zoxide.cmd'; versionArgs=@('--version') },
@@ -89,8 +89,8 @@ $DefaultPortableTools = @(
   [ordered]@{ name='choose'; repo='theryangeary/choose'; tag='v1.3.7'; assetName='choose-x86_64-pc-windows-gnu.exe'; exeName='choose.exe'; shimName='choose.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='genact'; repo='svenstaro/genact'; tag='v1.5.1'; assetName='genact-1.5.1-x86_64-pc-windows-msvc.exe'; exeName='genact.exe'; shimName='genact.cmd'; versionArgs=@('--version') },
   [ordered]@{ name='herdr'; repo='herdrdev/herdr'; tag='v0.8.2'; assetName='herdr-windows-x86_64.zip'; exeName='herdr.exe'; shimName='herdr.cmd'; versionArgs=@('--version') },
-  [ordered]@{ name='hunkdiff'; repo='modem-dev/hunk'; tag='v0.19.0'; assetName='hunkdiff-windows-x64.tar.gz'; exeName='hunk.exe'; shimName='hunk.cmd'; versionArgs=@('--version') },
-  [ordered]@{ name='d2'; repo='d2lang/d2'; tag='v0.7.1'; assetName='d2-v0.7.1-windows-amd64.tar.gz'; exeName='d2-v0.7.1/bin/d2.exe'; shimName='d2.cmd'; versionArgs=@('version') }
+  [ordered]@{ name='hunkdiff'; repo='modem-dev/hunk'; tag='v0.21.0'; assetName='hunkdiff-windows-x64.tar.gz'; exeName='hunk.exe'; shimName='hunk.cmd'; versionArgs=@('--version') },
+  [ordered]@{ name='d2'; repo='d2lang/d2'; tag='v0.8.2'; assetName='d2-v0.8.2-windows-amd64.tar.gz'; exeName='d2-v0.8.2/bin/d2.exe'; shimName='d2.cmd'; versionArgs=@('version') }
 )
 $DefaultPipPackages = @(
   [ordered]@{ name='setuptools' },

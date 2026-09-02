@@ -7,11 +7,11 @@ param(
 
   [string]$NodejsVersion = '24.16.0',
 
-  [string]$UvVersion = '0.12.5',
+  [string]$UvVersion = '0.12.9',
 
   [string]$JqVersion = '1.8.2',
 
-  [string]$PandocVersion = '3.10.2',
+  [string]$PandocVersion = '3.11',
 
   [string]$VSCodeVersion = 'stable',
 
@@ -44,7 +44,7 @@ $LogDir = Join-Path $Root '.local/logs'
 $TmpDir = Join-Path $Root '.local/tmp'
 $LogFile = Join-Path $LogDir ('install-mise-{0:yyyyMMdd-HHmmss-fffffff}-{1}.log' -f (Get-Date), $PID)
 
-$MiseVersion = 'v2026.8.12'
+$MiseVersion = 'v2026.9.1'
 $MiseAssetName = "mise-$MiseVersion-windows-x64.exe"
 $MiseDir = Join-Path $OptDir 'mise'
 $MiseExe = Join-Path $MiseDir 'mise.exe'
@@ -69,15 +69,15 @@ $MiseTools = @(
   [ordered]@{ Id='uv'; Version=$UvVersion; Commands=@(@{ Name='uv'; Args=@('--version') }) },
   [ordered]@{ Id='jq'; Version=$JqVersion; Commands=@(@{ Name='jq'; Args=@('--version') }) },
   [ordered]@{ Id='http:pandoc'; Version=$PandocVersion; Repo='jgm/pandoc'; Tag=$PandocVersion; Url="https://github.com/jgm/pandoc/releases/download/$PandocVersion/pandoc-$PandocVersion-windows-x86_64.zip"; Commands=@(@{ Name='pandoc'; Args=@('--version') }) },
-  [ordered]@{ Id='http:crane'; Version='v0.21.9'; Url='https://github.com/google/go-containerregistry/releases/download/v0.21.9/go-containerregistry_Windows_x86_64.tar.gz'; Commands=@(@{ Name='crane'; Args=@('version') }) },
+  [ordered]@{ Id='http:crane'; Version='v0.22.0'; Url='https://github.com/google/go-containerregistry/releases/download/v0.22.0/go-containerregistry_Windows_x86_64.tar.gz'; Commands=@(@{ Name='crane'; Args=@('version') }) },
   [ordered]@{ Id='http:rg'; Version='15.2.0'; Url='https://github.com/BurntSushi/ripgrep/releases/download/15.2.0/ripgrep-15.2.0-x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='rg'; Args=@('--version') }) },
   [ordered]@{ Id='http:bat'; Version='v0.26.1'; Url='https://github.com/sharkdp/bat/releases/download/v0.26.1/bat-v0.26.1-x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='bat'; Args=@('--version') }) },
-  [ordered]@{ Id='http:fd'; Version='v10.4.2'; Url='https://github.com/sharkdp/fd/releases/download/v10.4.2/fd-v10.4.2-x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='fd'; Args=@('--version') }) },
+  [ordered]@{ Id='http:fd'; Version='v10.5.0'; Url='https://github.com/sharkdp/fd/releases/download/v10.5.0/fd-v10.5.0-x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='fd'; Args=@('--version') }) },
   [ordered]@{ Id='http:zoxide'; Version='v0.10.0'; Url='https://github.com/ajeetdsouza/zoxide/releases/download/v0.10.0/zoxide-0.10.0-x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='zoxide'; Args=@('--version') }) },
   [ordered]@{ Id='http:delta'; Version='0.19.2'; Url='https://github.com/dandavison/delta/releases/download/0.19.2/delta-0.19.2-x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='delta'; Args=@('--version') }) },
   [ordered]@{ Id='http:hyperfine'; Version='v1.20.0'; Url='https://github.com/sharkdp/hyperfine/releases/download/v1.20.0/hyperfine-v1.20.0-x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='hyperfine'; Args=@('--version') }) },
   [ordered]@{ Id='http:lsd'; Version='v1.2.0'; Url='https://github.com/lsd-rs/lsd/releases/download/v1.2.0/lsd-v1.2.0-x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='lsd'; Args=@('--version') }) },
-  [ordered]@{ Id='http:btm'; Version='0.14.8'; Url='https://github.com/ClementTsang/bottom/releases/download/0.14.8/bottom_x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='btm'; Args=@('--version') }) },
+  [ordered]@{ Id='http:btm'; Version='0.14.9'; Url='https://github.com/ClementTsang/bottom/releases/download/0.14.9/bottom_x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='btm'; Args=@('--version') }) },
   [ordered]@{ Id='http:broot'; Version='v1.59.0'; Repo='Canop/broot'; Tag='v1.59.0'; Url='https://github.com/Canop/broot/releases/download/v1.59.0/broot_1.59.0.zip'; BinPath='x86_64-pc-windows-gnu'; Commands=@(@{ Name='broot'; Args=@('--version') }) },
   [ordered]@{ Id='http:dust'; Version='v1.2.5'; Url='https://github.com/bootandy/dust/releases/download/v1.2.5/dust-v1.2.5-x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='dust'; Args=@('--version') }) },
   [ordered]@{ Id='http:xh'; Version='v0.26.2'; Url='https://github.com/ducaale/xh/releases/download/v0.26.2/xh-v0.26.2-x86_64-pc-windows-msvc.zip'; Commands=@(@{ Name='xh'; Args=@('--version') }) },
